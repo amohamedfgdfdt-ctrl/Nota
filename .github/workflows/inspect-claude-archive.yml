@@ -3,9 +3,6 @@ name: Inspect Claude Code Archive
 on:
   push:
     branches: [main]
-    paths:
-      - 'nota-phase2.zip'
-      - '.github/workflows/inspect-claude-archive.yml'
 
 permissions:
   contents: read
