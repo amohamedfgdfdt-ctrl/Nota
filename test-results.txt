@@ -1,0 +1,155 @@
+NOTA test results, 2026-12-27
+
+== Unit tests (npm test) ==
+ok 1 - both languages define the same, non-empty strings
+ok 2 - sign-up validation is per account type and drops extra fields
+ok 3 - only recovery links yield a token
+ok 4 - unconfigured client sends nothing
+ok 5 - an expired session refreshes once for concurrent requests
+ok 6 - server error codes become translated keys
+ok 7 - app categories match the database seed
+ok 8 - every category and field has a label
+ok 9 - file and asset input validation
+ok 10 - QR matrix has finder patterns and is deterministic
+# pass 10
+# fail 0
+
+== Database security tests (npm run test:db) ==
+pass: every account gets a profile
+pass: hostile metadata falls back safely
+pass: sign-up cannot create an admin
+pass: sign-up cannot create a verified provider
+pass: business sign-up creates an owned organization
+pass: user sees only own profile
+pass: non-member sees no organization
+pass: non-member sees no members
+pass: other users see no provider row yet
+pass: non-admin sees no audit entries
+pass: cannot edit another profile
+pass: can edit own name
+pass: cannot change account type
+pass: cannot become admin
+pass: cannot list admins
+pass: cannot join an organization
+pass: cannot forge audit entries
+pass: provider cannot verify itself
+pass: cannot insert a provider row
+pass: unverified provider can rename
+pass: verified provider cannot rename
+pass: owner sees the organization
+pass: owner can rename it
+pass: plain member cannot rename
+pass: anonymous cannot read profiles
+pass: anonymous cannot read providers
+pass: server role cannot edit audit entries
+pass: server role cannot delete audit entries
+pass: server role cannot truncate audit entries
+pass: account deletion removes the profile
+pass: deletion stays in the audit log
+pass: 20,000 asset IDs are unique and well-formed
+pass: owner registers and sees the asset
+pass: private category fields are kept apart
+pass: unknown attribute rejected
+pass: unknown category rejected
+pass: no direct insert
+pass: owner cannot change the permanent ID
+pass: owner cannot move ownership directly
+pass: owner cannot delete history
+pass: cannot mark an asset transferred by hand
+pass: another user sees nothing
+pass: read functions respect RLS
+pass: another user cannot edit
+pass: another user cannot replace the QR
+pass: another user cannot add files
+pass: a provider has no access by default
+pass: visitor cannot read asset tables
+pass: visitor cannot register
+pass: visitor cannot call private reads
+pass: QR token opens the passport
+pass: passport leaks no serial, plate, note, name or internal id
+pass: wrong token and asset ID open nothing
+pass: description appears only after opting in
+pass: disabled passport is hidden
+pass: edit keeps the ID
+pass: history keeps the old value
+pass: owner uploads to the reserved path
+pass: cannot upload to an unreserved path
+pass: chosen photo appears publicly
+pass: another user cannot read the file
+pass: replaced QR stops working
+pass: new QR works
+pass: archived asset is not public
+pass: archived asset cannot be edited
+pass: org member sees org assets only
+pass: plain member cannot edit
+pass: plain member cannot register for the org
+pass: even the server cannot change an asset ID
+pass: previous owner loses access
+pass: identity survives the ownership change
+pass: new owner does not get previous files
+pass: new owner does not get previous private history
+pass: same QR works; previous owner's photo is gone
+passed: 74
+
+== Browser tests (npm run test:e2e) ==
+pass: no sideways scroll: en /
+pass: no sideways scroll: en /signup
+pass: no sideways scroll: en /login
+pass: no sideways scroll: en /forgot
+pass: no sideways scroll: en /reset
+pass: no sideways scroll: en /nope
+pass: dashboard requires login
+pass: recovery token removed from address bar
+pass: sign-up can require email confirmation
+pass: new user sees empty dashboard
+pass: name is required
+pass: furniture has no serial field
+pass: vehicle asks for chassis number
+pass: asset has a permanent ID
+pass: owner sees private serial
+pass: photo metadata is stripped before upload
+pass: no sideways scroll: en asset detail
+pass: QR image decodes to an opaque passport URL
+pass: printed tag shows only the QR and ID
+pass: QR downloads as SVG
+pass: owner publishes a photo
+pass: public passport hides private details
+pass: public passport shows photo, public fields and attribution
+pass: no sideways scroll: en passport
+pass: ID unchanged after editing
+pass: dashboard counts follow the status
+pass: no sideways scroll: en dashboard
+pass: search filters out
+pass: search by ID
+pass: category filter
+pass: old QR stops working
+pass: new QR works
+pass: passport can be turned off
+pass: archive
+pass: restore
+pass: removing a document deletes the file
+pass: unsupported file is rejected
+pass: another user cannot open the asset
+pass: business registers an organisation asset
+pass: switches to right-to-left
+pass: no sideways scroll: ar asset detail
+pass: no sideways scroll: ar /dashboard
+pass: no sideways scroll: ar /assets
+pass: no sideways scroll: ar /assets/new
+pass: no sideways scroll: ar /account
+pass: language choice persists
+pass: no sideways scroll: ar passport
+pass: no sideways scroll: ar landing
+pass: logout clears the session
+pass: wrong password rejected, right one accepted
+pass: no script or CSP errors []
+0 failed
+passed: 51
+
+== Production build ==
+built dist/ (no Supabase configured)
+
+== TypeScript ==
+Full check NOT possible: @types/react is not installed.
+With a temporary React stand-in: 9 errors, of which not implicit-any-on-event-handler or missing node types:
+none
