@@ -8,6 +8,9 @@ import { createRequire } from 'node:module'
 import { join, dirname, extname, normalize } from 'node:path'
 
 const single = process.argv.includes('--single')
+const rawBasePath = process.env.BASE_PATH ?? '/'
+const basePath = '/' + rawBasePath.split('/').filter(Boolean).join('/') + (rawBasePath === '/' ? '' : '/')
+const assetPath = (path) => `${basePath}${path.replace(/^\\//, '')}`
 const require = createRequire(import.meta.url)
 if (existsSync('.env')) process.loadEnvFile('.env')
 const url = single ? '' : process.env.SUPABASE_URL ?? ''
@@ -36,7 +39,7 @@ const out = await esbuild.build({
   entryPoints: ['src/main.tsx'], bundle: true, minify: true, format: 'iife', write: false, jsx: 'automatic',
   define: {
     'process.env.NODE_ENV': '"production"', __SUPABASE_URL__: JSON.stringify(url),
-    __SUPABASE_ANON_KEY__: JSON.stringify(key), __HASH_ROUTING__: String(single),
+    __SUPABASE_ANON_KEY__: JSON.stringify(key), __HASH_ROUTING__: String(single || process.env.HASH_ROUTING === 'true'),
   },
 })
 const js = out.outputFiles[0].text
@@ -63,8 +66,8 @@ if (single) {
   await writeFile('dist/app.css', style)
   await writeFile('dist/app.js', js)
   await writeFile('dist/index.html', `${head(`<meta http-equiv="Content-Security-Policy" content="${csp}">
-<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/brand/icon-180.png">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/app.css">`)}<script src="/app.js"></script></body></html>`)
+<link rel="icon" href="${assetPath('/brand/favicon.svg')}" type="image/svg+xml"><link rel="apple-touch-icon" href="${assetPath('/brand/icon-180.png')}">
+<link rel="manifest" href="${assetPath('/manifest.webmanifest')}"><link rel="stylesheet" href="${assetPath('/app.css')}">`)}<script src="${assetPath('/app.js')}"></script></body></html>`)
   // Single-page app: unknown paths must serve index.html (Netlify / Cloudflare Pages syntax).
   await writeFile('dist/_redirects', '/* /index.html 200\n')
 }
