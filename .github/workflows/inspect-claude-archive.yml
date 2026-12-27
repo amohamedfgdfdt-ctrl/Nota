@@ -60,6 +60,27 @@ jobs:
           PY
           cp /tmp/archive-files.txt /tmp/nota-claude-review/
           cp -a "$ROOT" /tmp/nota-claude-review/archive
+      - name: Run Claude archive checks independently
+        shell: bash
+        run: |
+          set +e
+          cd /tmp/nota-claude/nota
+          echo "=== npm install ==="
+          npm install --no-audit --no-fund
+          INSTALL=$?
+          echo "npm install exit: $INSTALL"
+          if [ "$INSTALL" -eq 0 ]; then
+            echo "=== TypeScript ==="
+            npm run typecheck
+            echo "typecheck exit: $?"
+            echo "=== Unit tests ==="
+            npm test
+            echo "unit tests exit: $?"
+            echo "=== Production build ==="
+            npm run build
+            echo "build exit: $?"
+          fi
+          exit 0
       - uses: actions/upload-artifact@v4
         with:
           name: nota-claude-archive-review
