@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-deep: #064E3B;
+  --color-emerald: #10B981;
+  --color-cream: #F5F0E5;
+  --color-champagne: #E4D7B8;
+  --color-forest: #101C18;
+  --color-white: #FFFFFF;
+  --color-danger: #9F1D1D;
+  --font-sans: Inter, "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+@font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url("/fonts/inter-400.woff") format("woff"); }
+@font-face { font-family: Inter; font-weight: 500 700; font-display: swap; src: url("/fonts/inter-600.woff") format("woff"); }
+
+@layer base {
+  html { background: var(--color-cream); color: var(--color-forest); }
+  html[lang="ar"] { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
+  /* Arabic letters join: never track them, and give them more line height. */
+  html[lang="ar"] * { letter-spacing: 0 !important; }
+  html[lang="ar"] h1, html[lang="ar"] h2 { line-height: 1.35; }
+  :focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 3px; }
+}
