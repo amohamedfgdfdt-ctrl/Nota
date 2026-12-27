@@ -10,7 +10,7 @@ import { join, dirname, extname, normalize } from 'node:path'
 const single = process.argv.includes('--single')
 const rawBasePath = process.env.BASE_PATH ?? '/'
 const basePath = '/' + rawBasePath.split('/').filter(Boolean).join('/') + (rawBasePath === '/' ? '' : '/')
-const assetPath = (path) => `${basePath}${path.replace(/^\\//, '')}`
+const assetPath = (path) => `${basePath}${path.replace(/^\//, '')}`
 const require = createRequire(import.meta.url)
 if (existsSync('.env')) process.loadEnvFile('.env')
 const url = single ? '' : process.env.SUPABASE_URL ?? ''
