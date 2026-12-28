@@ -27,8 +27,16 @@ select public.ok(exists (
     and private.can_manage_asset(a.id)
     and ('nota-private-asset-files' <> 'nota-public-asset-images' or a.is_public)
 ), 'full storage INSERT policy expression passes for private asset');
-select policyname, roles, cmd, qual, with_check
-from pg_policies where schemaname='storage' and tablename='objects';
+do $
+declare p record;
+begin
+  for p in select policyname, roles, cmd, qual, with_check
+    from pg_policies where schemaname='storage' and tablename='objects'
+  loop
+    raise notice 'storage policy: name=%, roles=%, cmd=%, using=%, check=%',
+      p.policyname, p.roles, p.cmd, p.qual, p.with_check;
+  end loop;
+end $;
 -- Storage object writes must be scoped to the caller's current asset and correct folder.
 insert into storage.objects(bucket_id, name) values ('nota-private-asset-files', :'private_nota_id' || '/manual.pdf');
 insert into storage.objects(bucket_id, name) values ('nota-public-asset-images', :'public_nota_id' || '/cover.webp');
