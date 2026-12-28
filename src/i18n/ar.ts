@@ -14,7 +14,7 @@ export const ar: Record<Key, string> = {
   refresh: 'تحديث',
   login: 'تسجيل الدخول', start: 'ابدأ مجانًا', explore: 'تعرّف على طريقة العمل', account: 'حسابي',
   heroLead: 'هوية رقمية دائمة لكل أصل، مع سجل موثوق يلازمه أينما انتقل.',
-  stage: 'أصبح تسجيل الأصول وإنشاء أرقام NOTA الدائمة وجوازات QR متاحًا الآن. يجري تطوير سجلات الخدمة من مقدمي الخدمة ونقل الملكية في المراحل التالية.',
+  stage: 'تسجيل الأصول وأرقام NOTA الدائمة وجوازات QR متاح الآن. يمكن لمقدمي الخدمة المعتمدين إضافة سجلات خدمة بعد موافقة المالك؛ أما نقل الملكية فسيأتي في مرحلة لاحقة.',
 
   sampleTitle: 'رسم توضيحي وليس سجلًا حقيقيًا', sampleAsset: 'ماكينة خياطة صناعية',
   sample1: 'سجّلها مالكها الأول', sample1By: 'بيانات أدخلها المالك',
@@ -25,7 +25,7 @@ export const ar: Record<Key, string> = {
   howTitle: 'كيف سيعمل NOTA',
   how1: 'سجّل الأصل', how1Body: 'صِفه وأضف صوره، فيمنحه NOTA رقم تعريف لا يتغير أبدًا.',
   how2: 'ثبّت رمز QR', how2Body: 'من يمسح الرمز لا يرى إلا البيانات المعتمدة للعرض العام.',
-  how3: 'ابنِ سجله', how3Body: 'قريبًا: سيتمكن مقدمو الخدمة المعتمدون من إضافة سجلات منسوبة إليهم ليطّلع عليها المالك.',
+  how3: 'ابنِ سجله', how3Body: 'يمكن لمقدمي الخدمة المعتمدين إضافة سجلات منسوبة إليهم بعد أن يمنحهم مالك الأصل صلاحية محددة.',
   how4: 'سلّمه لمالكه الجديد', how4Body: 'قريبًا: ستتيح عملية نقل بموافقة الطرفين انتقال سجل الأصل إلى مالكه التالي.',
 
   idTitle: 'الهوية ملك الأصل نفسه',
@@ -38,7 +38,7 @@ export const ar: Record<Key, string> = {
 
   whoTitle: 'للأفراد ومقدمي الخدمة والشركات',
   who1: 'الملاك والمشترون', who1Body: 'اجمع بيانات تعريف الأصل في مكان واحد. ويعرض الجواز العام التفاصيل التي اختار المالك مشاركتها فقط.',
-  who2: 'الفنيون والورش', who2Body: 'توثيق مقدمي الخدمة وإضافة سجلات الصيانة ضمن إصدار لاحق.',
+  who2: 'الفنيون والورش', who2Body: 'قدّم طلب اعتماد، وبعد موافقة NOTA وموافقة مالك الأصل، أضف سجلات صيانة منسوبة إلى نشاطك.',
   who3: 'الشركات', who3Body: 'سجّل الأصول باسم المؤسسة وأدر الوصول إليها من خلال أدوار أعضاء المؤسسة الحالية.',
 
   secTitle: 'كل شيء خاص ما لم يُعتمد للعرض العام',
@@ -97,7 +97,7 @@ export const ar: Record<Key, string> = {
   qrRotate: 'إنشاء رمز جديد', qrRotateHint: 'سيؤدي ذلك فورًا إلى إبطال رمز QR السابق.', qrRotateDone: 'تم إنشاء رمز QR جديد.',
   assetNotFound: 'تعذر العثور على الأصل أو ليست لديك صلاحية الوصول إليه.', publicAssetNotFound: 'هذا الجواز غير متاح أو أنه خاص.',
   ownershipStatus: 'حالة الملكية', currentOwnership: 'الملكية مسجلة حاليًا', ownershipUnavailable: 'لا يوجد سجل ملكية حالي',
-  serviceHistoryTitle: 'سجل الخدمة', noPublicServiceHistory: 'لم تُشارك سجلات صيانة من مقدمي الخدمة للعامة بعد. هذه الميزة ضمن مرحلة لاحقة.',
+  serviceHistoryTitle: 'سجل الخدمة', noPublicServiceHistory: 'لم تُشارك سجلات خدمة من مقدمي الخدمة للعامة لهذا الأصل بعد.', verifiedProvider: 'مقدم خدمة موثّق',
   publicPassportTitle: 'جواز الأصل الرقمي', publicRecordNotice: 'معلومات عامة أدخلها المالك. NOTA ليس سجلًا حكوميًا للملكية.',
   ownerPrivate: 'بيانات المالك خاصة',
   privateDocumentsHint: 'تظل المستندات خاصة، بما فيها الصور أو النسخ الممسوحة ضوئيًا المحددة في هذا الحقل.',
@@ -123,4 +123,37 @@ export const ar: Record<Key, string> = {
   errNetwork: 'تعذر الاتصال بـ NOTA. تحقق من الإنترنت وأعد المحاولة.',
   errConfig: 'الحسابات غير متصلة في هذه المعاينة، ولم يُرسل أي شيء.',
   errSession: 'انتهت جلستك. سجّل الدخول من جديد.', errGeneric: 'لم تنجح العملية. أعد المحاولة.',
+
+  providerCenterTitle: 'مركز مقدمي الخدمة', providerCenterSubtitle: 'قدّم طلب اعتماد NOTA وتابع حالة مراجعته.',
+  providerAccount: 'حساب مقدم الخدمة', providerAccountRequired: 'هذا الحساب غير مسجل كمقدم خدمة. أنشئ حسابًا من نوع مقدم خدمة للتقديم.',
+  providerApplication: 'طلب اعتماد مقدم الخدمة', providerApplicationSent: 'تم إرسال طلبك للمراجعة.',
+  providerLegalName: 'اسم النشاط أو الاسم القانوني', providerDescription: 'صف خدماتك وخبرتك',
+  providerCategories: 'فئات الخدمات (افصل بينها بفواصل)', providerCategoriesHint: 'مثال: صيانة المركبات، الإصلاحات الكهربائية.',
+  providerContactEmail: 'بريد التواصل الخاص بالنشاط', providerContactPhone: 'هاتف التواصل (اختياري)',
+  providerRegion: 'نطاق تقديم الخدمة', providerEvidence: 'مستندات داعمة (اختياري)',
+  providerEvidenceHint: 'ملف PDF أو صورة حتى 12 ميجابايت. يُحفظ بشكل خاص ولا يراه إلا أنت ومراجعو NOTA المصرح لهم.',
+  providerReviewDisclaimer: 'إرسال الطلب لا يمنحك صلاحية الوصول إلى الأصول ولا حالة التوثيق. تراجع NOTA البيانات المقدمة.',
+  submitProviderApplication: 'إرسال طلب الاعتماد', applicationStatus: 'حالة الطلب', submittedAt: 'تاريخ الإرسال',
+  draft: 'مسودة', needs_info: 'مطلوب استكمال بيانات', approved: 'تمت الموافقة',
+
+  authorizedAssetsTitle: 'الأصول التي شاركها أصحابها مع حسابك', authorizationExpires: 'ينتهي الوصول',
+  noAuthorizedAssets: 'لم يمنحك أي مالك صلاحية الوصول إلى أصل حتى الآن.',
+  newServiceRecord: 'إنشاء سجل خدمة', selectAsset: 'الأصل المصرح به',
+  serviceType: 'نوع الخدمة', serviceDate: 'تاريخ الخدمة', serviceDescription: 'الأعمال المنفذة والنتائج',
+  publicServiceSummary: 'ملخص عام (اختياري)', serviceReference: 'مرجع الخدمة (اختياري)',
+  publishServiceRecord: 'مشاركة الملخص العام في جواز الأصل', serviceAttributionNotice: 'سيُنسب السجل إلى حساب مقدم الخدمة الموثّق. لا تضمن NOTA جودة الإصلاح أو دقة التشخيص.',
+  serviceRecordCreated: 'تم إنشاء سجل الخدمة.', createServiceRecord: 'حفظ سجل الخدمة',
+
+  providerReviewNav: 'مراجعة', providerReviewTitle: 'طلبات اعتماد مقدمي الخدمة', providerReviewSubtitle: 'راجع الطلبات واتخذ قرارات حالة مقدم الخدمة.',
+  noProviderApplications: 'لا توجد طلبات متاحة للمراجعة، أو أن هذا الحساب لا يملك صلاحية المراجعة.',
+  reviewNote: 'ملاحظة المراجعة أو سبب القرار', approveProvider: 'اعتماد مقدم الخدمة', requestMoreInfo: 'طلب معلومات إضافية', rejectProvider: 'رفض الطلب',
+
+  providerAssetAccess: 'صلاحية مقدم الخدمة', providerAssetAccessHint: 'امنح مقدم خدمة موثّقًا صلاحية إنشاء سجلات خدمة لهذا الأصل فقط. يمكنك إلغاء الصلاحية في أي وقت.',
+  allowPublicServiceSummary: 'السماح أيضًا لمقدم الخدمة بنشر ملخص خدمة عام في جواز الأصل.', publicSummaryPermission: 'تم السماح بنشر الملخص العام', publicSummaryConsentRequired: 'لم يسمح مالك الأصل بنشر ملخصات الخدمة للعامة لهذا الأصل. يمكنك إنشاء سجلات خدمة خاصة.',
+  selectVerifiedProvider: 'اختر مقدم خدمة موثّقًا', providerAlreadyAuthorized: 'هذا مقدم الخدمة لديه صلاحية نشطة لهذا الأصل بالفعل.', grantProviderAccess: 'منح الوصول', noVerifiedProviders: 'لا يوجد مقدمو خدمة موثّقون متاحون حاليًا.',
+  activeAuthorization: 'صلاحية نشطة', revokeAccess: 'إلغاء الوصول', providerAccessGranted: 'تم منح مقدم الخدمة صلاحية الوصول.', providerAccessRevoked: 'تم إلغاء صلاحية مقدم الخدمة.',
+
+  optionalExpiry: 'تاريخ انتهاء الصلاحية (اختياري)',
+    yourServiceRecords: 'سجلات الخدمة الخاصة بك',
+    noServiceRecords: 'لم تُسجل خدمات لهذا الأصل بعد.', privateServiceRecord: 'سجل خاص بالمالك', publicServiceRecord: 'ملخص منشور للعامة', correctionsTitle: 'التصحيحات والملحقات', addAmendment: 'إضافة تصحيح أو ملحق', amendmentReason: 'سبب التصحيح', correctedDescription: 'وصف الخدمة المصحح', correctedPublicSummary: 'الملخص العام المصحح', saveAmendment: 'حفظ الملحق', amendmentAdded: 'تمت إضافة الملحق. يظل سجل الخدمة الأصلي دون تغيير.',
 }

@@ -59,3 +59,25 @@ test('asset registration accepts universal categories and treats optional values
     purchase_date: '', description: '', is_public: false,
   }).errors)
 })
+
+test('auth callback accepts signup and recovery fragments and persists a session', async () => {
+  let userLookups = 0
+  const c = createClient('https://project.example', 'publishable', async (input) => {
+    if (String(input).endsWith('/auth/v1/user')) {
+      userLookups++
+      return Response.json({ id: 'user-1' })
+    }
+    throw new Error('unexpected request')
+  })
+  assert.equal(await c.consumeAuthCallback('#access_token=a&refresh_token=r&expires_in=3600&type=signup'), 'signup')
+  assert.equal((await c.session())?.user_id, 'user-1')
+  assert.equal(userLookups, 1)
+  assert.equal(await c.consumeAuthCallback('#access_token=a&type=signup'), null)
+  assert.equal(await c.consumeAuthCallback('#access_token=a&refresh_token=r&type=magiclink'), null)
+})
+
+test('auth callback rejects invalid access tokens and does not create a session', async () => {
+  const c = createClient('https://project.example', 'publishable', async () => Response.json({ message: 'invalid token' }, { status: 401 }))
+  await assert.rejects(c.consumeAuthCallback('#access_token=bad&refresh_token=r&type=signup'), (e: ApiError) => e.key === 'errGeneric')
+  assert.equal(c.current(), null)
+})

@@ -1,12 +1,14 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, usePath } from '../lib/router.tsx'
 import { Logo } from './Logo.tsx'
 import { LanguageSwitch, secondary } from './ui.tsx'
 import { useI18n } from '../i18n/index.tsx'
+import { api } from '../lib/api.ts'
 
 const navigation = [
   { to: '/dashboard', key: 'dashboard' },
   { to: '/assets', key: 'myAssets' },
+  { to: '/provider', key: 'providerCenterTitle' },
   { to: '/account', key: 'settings' },
 ] as const
 
@@ -18,8 +20,18 @@ export function Workspace({ title, subtitle, children, actions }: {
 }) {
   const { t } = useI18n()
   const path = usePath()
+  const [isAdmin, setIsAdmin] = useState(false)
 
-  const navLink = (to: string, key: typeof navigation[number]['key']) => {
+  useEffect(() => {
+    let alive = true
+    void api.session().then((session) => session ? api.rpc('is_platform_admin') : false)
+      .then((value) => { if (alive) setIsAdmin(value === true) })
+      .catch(() => { if (alive) setIsAdmin(false) })
+    return () => { alive = false }
+  }, [])
+
+  const links = isAdmin ? [...navigation, { to: '/admin/providers', key: 'providerReviewNav' as const }] : navigation
+  const navLink = (to: string, key: typeof navigation[number]['key'] | 'providerReviewNav') => {
     const active = path === to || (to !== '/dashboard' && path.startsWith(to + '/'))
     return (
       <Link key={to} to={to} aria-current={active ? 'page' : undefined}
@@ -34,7 +46,7 @@ export function Workspace({ title, subtitle, children, actions }: {
       <aside className="hidden w-60 shrink-0 border-e border-deep/10 bg-white p-5 md:flex md:flex-col print:hidden">
         <Link to="/" className="mb-9 inline-flex"><Logo /></Link>
         <nav aria-label={t('workspaceNavigation')} className="flex flex-col gap-1">
-          {navigation.map(({ to, key }) => navLink(to, key))}
+          {links.map(({ to, key }) => navLink(to, key))}
         </nav>
         <div className="mt-auto border-t border-deep/10 pt-5 text-xs leading-5 text-forest/55">NOTA · {t('tagline')}</div>
       </aside>
@@ -63,8 +75,8 @@ export function Workspace({ title, subtitle, children, actions }: {
         </footer>
       </div>
 
-      <nav aria-label={t('workspaceNavigation')} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 gap-1 border-t border-deep/15 bg-white/95 p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden print:hidden">
-        {navigation.map(({ to, key }) => navLink(to, key))}
+      <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? "grid-cols-5" : "grid-cols-4"} gap-1 border-t border-deep/15 bg-white/95 p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden print:hidden`}>
+        {links.map(({ to, key }) => navLink(to, key))}
       </nav>
     </div>
   )
