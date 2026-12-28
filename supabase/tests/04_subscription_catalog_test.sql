@@ -16,6 +16,8 @@ values ('hidden_test_plan','provider','Hidden test plan','خطة مخفية','Hi
 select id as provider_id from public.providers where owner_user_id='00000000-0000-0000-0000-00000000002a' \gset
 select id as pro_plan_id from public.subscription_plans where code='provider_pro' \gset
 select id as enterprise_plan_id from public.subscription_plans where code='enterprise_custom' \gset
+set test.provider_id = :'provider_id';
+set test.pro_plan_id = :'pro_plan_id';
 
 -- Public visitors can read only active catalog entries, never write plans.
 set role anon;
@@ -106,7 +108,7 @@ begin
   if (select price_amount from public.subscription_plans where code='provider_pro') <> 125 then
     raise exception 'admin could not update provider plan price';
   end if;
-  if (select status from public.provider_plan_requests where provider_id=:'provider_id') <> 'contacted' then
+  if (select status from public.provider_plan_requests where provider_id=current_setting('test.provider_id')::uuid) <> 'contacted' then
     raise exception 'admin could not update provider plan request status';
   end if;
   if (select count(*) from public.enterprise_inquiries) <> 1 then
