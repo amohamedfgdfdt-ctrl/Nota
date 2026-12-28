@@ -154,5 +154,6 @@ export const ar: Record<Key, string> = {
   activeAuthorization: 'صلاحية نشطة', revokeAccess: 'إلغاء الوصول', providerAccessGranted: 'تم منح مقدم الخدمة صلاحية الوصول.', providerAccessRevoked: 'تم إلغاء صلاحية مقدم الخدمة.',
 
   optionalExpiry: 'تاريخ انتهاء الصلاحية (اختياري)',
-    yourServiceRecords: 'سجلات الخدمة الخاصة بك', addAmendment: 'إضافة تصحيح أو ملحق', amendmentReason: 'سبب التصحيح', correctedDescription: 'وصف الخدمة المصحح', correctedPublicSummary: 'الملخص العام المصحح', saveAmendment: 'حفظ الملحق', amendmentAdded: 'تمت إضافة الملحق. يظل سجل الخدمة الأصلي دون تغيير.',
+    yourServiceRecords: 'سجلات الخدمة الخاصة بك',
+    noServiceRecords: 'لم تُسجل خدمات لهذا الأصل بعد.', privateServiceRecord: 'سجل خاص بالمالك', publicServiceRecord: 'ملخص منشور للعامة', correctionsTitle: 'التصحيحات والملحقات', addAmendment: 'إضافة تصحيح أو ملحق', amendmentReason: 'سبب التصحيح', correctedDescription: 'وصف الخدمة المصحح', correctedPublicSummary: 'الملخص العام المصحح', saveAmendment: 'حفظ الملحق', amendmentAdded: 'تمت إضافة الملحق. يظل سجل الخدمة الأصلي دون تغيير.',
 }
