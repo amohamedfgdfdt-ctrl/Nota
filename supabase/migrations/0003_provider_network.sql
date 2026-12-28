@@ -60,6 +60,9 @@ create table public.provider_asset_authorizations (
 create index provider_asset_auth_active_idx
   on public.provider_asset_authorizations(provider_id, asset_id)
   where revoked_at is null;
+create unique index provider_asset_one_active_grant_idx
+  on public.provider_asset_authorizations(asset_id, provider_id)
+  where revoked_at is null;
 
 create table public.service_records (
   id uuid primary key default gen_random_uuid(),
@@ -136,7 +139,7 @@ using (exists (select 1 from public.provider_applications a join public.provider
 create policy provider_status_history_read on public.provider_status_history for select to authenticated
 using (exists (select 1 from public.providers p where p.id = provider_id and p.owner_user_id = auth.uid()) or private.is_admin());
 create policy provider_authorization_read on public.provider_asset_authorizations for select to authenticated
-using (granted_by = auth.uid() or exists (select 1 from public.providers p where p.id = provider_id and p.owner_user_id = auth.uid()) or private.is_admin());
+using (private.can_manage_asset(asset_id) or exists (select 1 from public.providers p where p.id = provider_id and p.owner_user_id = auth.uid()) or private.is_admin());
 create policy service_record_read on public.service_records for select to authenticated
 using (private.can_access_asset(asset_id) or exists (select 1 from public.providers p where p.id = provider_id and p.owner_user_id = auth.uid()) or private.is_admin());
 create policy service_amendment_read on public.service_record_amendments for select to authenticated
@@ -177,10 +180,13 @@ returns void language plpgsql security definer set search_path = '' as $$
 declare v_app public.provider_applications%rowtype; v_new public.provider_status; v_old public.provider_status;
 begin
   if auth.uid() is null or not private.is_admin() then raise exception 'admin only' using errcode='42501'; end if;
-  if p_decision not in ('approved','rejected','needs_info') then raise exception 'invalid decision' using errcode='22023'; end if;
+  if p_decision is null or p_decision not in ('approved','rejected','needs_info') then raise exception 'invalid decision' using errcode='22023'; end if;
   select * into v_app from public.provider_applications where id=p_application_id for update;
   if not found then raise exception 'application not found'; end if;
   if v_app.status not in ('pending_review','needs_info') then raise exception 'application is not awaiting review' using errcode='22023'; end if;
+  if exists(select 1 from public.providers p where p.id=v_app.provider_id and p.owner_user_id=auth.uid()) then
+    raise exception 'cannot review your own provider application' using errcode='42501';
+  end if;
   select status into v_old from public.providers where id=v_app.provider_id for update;
   v_new := case p_decision when 'approved' then 'verified'::public.provider_status when 'rejected' then 'rejected'::public.provider_status else 'pending_review'::public.provider_status end;
   update public.provider_applications set status=p_decision::public.provider_application_status,reviewed_by=auth.uid(),reviewed_at=now(),review_note=nullif(left(btrim(p_note),1200),'') where id=p_application_id;
@@ -198,6 +204,9 @@ begin
   if auth.uid() is null or not private.can_manage_asset(p_asset_id) then raise exception 'asset owner authorization required' using errcode='42501'; end if;
   if not exists(select 1 from public.providers where id=p_provider_id and status='verified') then raise exception 'provider is not verified' using errcode='42501'; end if;
   if p_expires_at is not null and p_expires_at <= now() then raise exception 'expiry must be in the future' using errcode='22023'; end if;
+  if exists(select 1 from public.provider_asset_authorizations a where a.asset_id=p_asset_id and a.provider_id=p_provider_id and a.revoked_at is null) then
+    raise exception 'provider already has active access to this asset' using errcode='23505';
+  end if;
   if p_scopes is null or not ('service_record_create' = any(p_scopes))
     or array_position(p_scopes,null) is not null or cardinality(p_scopes)>2
     or not (p_scopes <@ array['service_record_create','service_record_public_summary']::text[]) then
