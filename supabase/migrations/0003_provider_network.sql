@@ -330,11 +330,15 @@ begin
   return v_id;
 end $$;
 
-create function public.list_verified_providers()
+create or replace function public.list_verified_providers()
 returns table(provider_id uuid,display_name text,kind public.provider_kind)
-language sql stable security invoker set search_path = '' as $$
-  select p.id,p.display_name,p.kind from public.providers p where p.status='verified' order by p.display_name limit 100
-$$;
+language sql stable security definer set search_path = '' as $
+  select p.id,p.display_name,p.kind
+  from public.providers p
+  where auth.uid() is not null and p.status='verified'
+  order by p.display_name
+  limit 100
+$;
 
 revoke all on function public.submit_provider_application(text,text,text[],text,text,text),
   public.review_provider_application(uuid,text,text),
