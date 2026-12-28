@@ -1,16 +1,15 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { useI18n } from '../i18n/index.tsx'
 import type { Key } from '../i18n/en.ts'
-import { Link, navigate } from '../lib/router.tsx'
+import { Link } from '../lib/router.tsx'
 import { api } from '../lib/api.ts'
 import { Logo } from '../components/Logo.tsx'
-import { Button, Field, LanguageSwitch, Notice, field, primary, secondary } from '../components/ui.tsx'
+import { LanguageSwitch, primary, secondary } from '../components/ui.tsx'
 import { usePath } from '../lib/router.tsx'
 import { isPlatformAdmin } from '../lib/api.ts'
 import { DashboardContent } from './Dashboard.tsx'
 
 /* Record marks: shape carries the meaning, so it survives colour blindness. */
-type SubscriptionPlan = { id: string; code: string; audience: string; name_en: string; name_ar: string; description_en: string; description_ar: string; price_amount: number | null; currency: string; billing_interval: string; features_en: string[]; features_ar: string[]; sort_order: number }
 
 const marks = {
   provider: 'bg-emerald',
@@ -25,54 +24,24 @@ const h2 = 'text-3xl font-semibold tracking-tight sm:text-4xl'
 const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 
 export function Landing() {
-  const { t, locale } = useI18n()
+  const { t } = useI18n()
   const path = usePath()
   const signedIn = Boolean(api.current())
   const [isAdmin, setIsAdmin] = useState(false)
-  const [plans, setPlans] = useState<SubscriptionPlan[]>([])
-  const [plansLoading, setPlansLoading] = useState(true)
-  const [plansError, setPlansError] = useState(false)
-  const [enterpriseBusy, setEnterpriseBusy] = useState(false)
-  const [enterpriseDone, setEnterpriseDone] = useState(false)
-  const [enterpriseError, setEnterpriseError] = useState<Key | null>(null)
   useEffect(() => {
     if (!signedIn) return
     let alive = true
     void isPlatformAdmin().then((value) => { if (alive) setIsAdmin(value) })
     return () => { alive = false }
   }, [signedIn])
-  useEffect(() => {
-    let alive = true
-    void api.rpcPublic('list_public_subscription_plans')
-      .then((rows) => { if (alive) setPlans(Array.isArray(rows) ? rows as SubscriptionPlan[] : []) })
-      .catch(() => { if (alive) setPlansError(true) })
-      .finally(() => { if (alive) setPlansLoading(false) })
-    return () => { alive = false }
-  }, [])
-
-  async function submitEnterpriseInquiry(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = event.currentTarget
-    const data = new FormData(form)
-    setEnterpriseBusy(true); setEnterpriseError(null); setEnterpriseDone(false)
-    try {
-      const session = await api.session()
-      if (!session) return navigate('/login')
-      const profiles = await api.rest(`profiles?id=eq.${encodeURIComponent(session.user_id)}&select=account_type`)
-      if ((profiles[0] as {account_type?:string} | undefined)?.account_type !== 'business') { setEnterpriseError('enterpriseBusinessOnly'); return }
-      await api.rest('enterprise_inquiries', { method: 'POST', body: { user_id: session.user_id, organization_name: String(data.get('organization_name') ?? '').trim(), contact_email: String(data.get('contact_email') ?? '').trim(), message: String(data.get('message') ?? '').trim() } })
-      setEnterpriseDone(true); form.reset()
-    } catch { setEnterpriseError('errGeneric') }
-    finally { setEnterpriseBusy(false) }
-  }
   const workspaceLinks = [
     { to: '/', key: 'dashboard' as const },
     { to: '/assets', key: 'myAssets' as const },
     { to: '/provider', key: 'providerCenterTitle' as const },
     { to: '/account', key: 'settings' as const },
-    ...(isAdmin ? [{ to: '/admin/providers', key: 'providerReviewNav' as const }, { to: '/admin/billing', key: 'adminBillingNav' as const }] : []),
+    ...(isAdmin ? [{ to: '/admin/providers', key: 'providerReviewNav' as const }] : []),
   ]
-  const nav: [string, Key][] = [['how', 'navHow'], ['privacy', 'navSecurity'], ['pricing', 'navPricing'], ['faq', 'navFaq']]
+  const nav: [string, Key][] = [['how', 'navHow'], ['privacy', 'navSecurity'], ['faq', 'navFaq']]
   const sample: [keyof typeof marks, Key, Key][] = [
     ['owner', 'sample1', 'sample1By'], ['provider', 'sample2', 'sample2By'],
     ['transfer', 'sample3', 'sample3By'], ['disputed', 'sample4', 'sample4By'],
@@ -149,41 +118,13 @@ export function Landing() {
           <div><h2 className={h2}>{t('idTitle')}</h2><p className="mt-4 max-w-xl leading-7 text-cream/80">{t('idBody')}</p><h3 className="mt-7 text-xl font-semibold">{t('recTitle')}</h3><p className="mt-2 text-sm leading-6 text-cream/75">{t('recBody')}</p></div>
           <div><ul className="grid gap-3 rounded-2xl bg-cream p-5 text-forest sm:grid-cols-2">{([['provider','keyProvider'],['owner','keyOwner'],['transfer','keyTransfer'],['disputed','keyDisputed']] as const).map(([kind,key]) => <li key={key} className="flex items-center gap-3"><Mark kind={kind}/>{t(key)}</li>)}</ul><ul className="mt-5 space-y-3 text-sm leading-6">{(['sec1','sec2','sec3'] as const).map(k => <li key={k} className="border-s-4 border-emerald ps-4">{t(k)}</li>)}</ul><p className="mt-4 text-xs text-champagne">{t('recNote')}</p></div>
         </div></section>
-        <section id="pricing" className="bg-champagne py-12 sm:py-14"><div className={wrap}>
-          <h2 className={`${h2} text-deep`}>{t("priceTitle")}</h2><p className="mt-2 text-forest/75">{t("priceIntro")}</p>
-          {plansLoading ? <p className="mt-6 text-sm text-forest/65">{t("loading")}</p> : plansError ? <Notice tone="error">{t("plansUnavailable")}</Notice> : (
-            <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">{plans.map(plan => {
-              const formattedPrice = plan.price_amount == null ? "" : new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-EG", { style: "currency", currency: plan.currency, maximumFractionDigits: 0 }).format(plan.price_amount)
-              const price = plan.price_amount === 0 ? t("freePlan") : plan.price_amount == null ? (plan.billing_interval === "custom" ? t("customPricing") : t("pricePending")) : plan.billing_interval === "custom" ? formattedPrice : `${formattedPrice} / ${t(plan.billing_interval === "yearly" ? "yearly" : "monthly")}`
-              const features = locale === "ar" ? plan.features_ar : plan.features_en
-              return <li key={plan.id} className="flex flex-col rounded-2xl border border-deep/10 bg-cream p-5 shadow-sm">
-                <span className="text-xs font-semibold text-emerald">{t(plan.audience as Key)}</span>
-                <h3 className="mt-2 text-lg font-semibold text-deep">{locale === "ar" ? plan.name_ar : plan.name_en}</h3>
-                <p className="mt-2 min-h-12 text-sm leading-6 text-forest/70">{locale === "ar" ? plan.description_ar : plan.description_en}</p>
-                <p className="mt-4 text-2xl font-bold text-deep">{price}</p>
-                {features.length > 0 && <ul className="mt-4 flex-1 space-y-2 border-t border-deep/10 pt-4 text-sm text-forest/75">{features.map((feature,i) => <li key={`${plan.id}-${i}`} className="flex gap-2"><span className="text-emerald">✓</span><span>{feature}</span></li>)}</ul>}
-                <div className="mt-5">{plan.audience === "enterprise" ? <button type="button" onClick={() => jump("enterprise-contact")} className={`${secondary} w-full`}>{t("requestQuote")}</button> : <Link to={plan.code === "provider_pro" ? (signedIn ? "/provider" : "/signup") : (signedIn ? "/assets" : "/signup")} className={`${primary} w-full`}>{plan.code === "provider_pro" ? t("requestUpgrade") : t("startForFree")}</Link>}</div>
-              </li>
-            })}</ul>
-          )}
-          <div className="mt-6 rounded-xl border border-deep/10 bg-cream/80 p-4 text-sm leading-6 text-forest/70"><p className="font-semibold text-deep">{t("paymentMethodsPlanned")}</p><p className="mt-1">{t("paymentsNotActiveBody")}</p></div>
-          <div id="enterprise-contact" className="mt-8 grid gap-5 rounded-2xl bg-deep p-5 text-cream sm:p-7 md:grid-cols-2">
-            <div><h3 className="text-xl font-semibold">{t("enterpriseQuoteTitle")}</h3><p className="mt-2 text-sm leading-6 text-cream/75">{t("enterpriseQuoteHint")}</p></div>
-            {signedIn ? <form onSubmit={submitEnterpriseInquiry} className="space-y-3">
-              <Field name="organization_name" label="organizationName" required maxLength={160}/>
-              <Field name="contact_email" label="contactEmail" type="email" required maxLength={254}/>
-              <label className="block text-sm font-semibold">{t("enterpriseMessage")}<textarea name="message" required minLength={10} maxLength={2000} className={`${field} mt-1.5 min-h-24 py-3`}/></label>
-              {enterpriseError && <Notice tone="error">{t(enterpriseError)}</Notice>}
-              {enterpriseDone && <Notice>{t("enterpriseInquirySent")}</Notice>}
-              <Button type="submit" disabled={enterpriseBusy}>{enterpriseBusy ? t("sending") : t("requestQuote")}</Button>
-            </form> : <div className="flex flex-col items-start justify-center gap-3"><p className="text-sm text-cream/75">{t("signInForEnterprise")}</p><Link to="/signup" className={primary}>{t("createBusinessAccount")}</Link></div>}
-          </div>
-          <div className="mt-8 grid gap-6 lg:grid-cols-[.7fr_1.3fr]"><h2 className="text-xl font-semibold text-deep">{t("faqTitle")}</h2><div className="grid gap-x-8 sm:grid-cols-2">{([1,2,3,4] as const).map(n => <details key={n} className="border-t border-deep/20 py-2"><summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-deep">{t(`q${n}`)}</summary><p className="pb-3 text-sm leading-6 text-forest/75">{t(`a${n}`)}</p></details>)}</div></div>
+        <section id="faq" className="bg-champagne py-12 sm:py-14"><div className={wrap}>
+          <div className="grid gap-6 lg:grid-cols-[.7fr_1.3fr]"><h2 className="text-xl font-semibold text-deep">{t("faqTitle")}</h2><div className="grid gap-x-8 sm:grid-cols-2">{([1,2,3,4] as const).map(n => <details key={n} className="border-t border-deep/20 py-2"><summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-deep">{t(`q${n}`)}</summary><p className="pb-3 text-sm leading-6 text-forest/75">{t(`a${n}`)}</p></details>)}</div></div>
         </div></section>
       </main>
 
       {signedIn && (
-        <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? 'grid-cols-6' : 'grid-cols-4'} gap-1 border-t border-deep/15 bg-white p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] md:hidden print:hidden`}>
+        <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? 'grid-cols-5' : 'grid-cols-4'} gap-1 border-t border-deep/15 bg-white p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] md:hidden print:hidden`}>
           {workspaceLinks.map(({ to, key }) => {
             const active = path === to || (to !== '/' && path.startsWith(to + '/'))
             return (
