@@ -64,6 +64,10 @@ select public.rejected(
   format('select public.add_provider_application_evidence(%L,%L,%L,%s)', :'provider_user_id' || '/missing.pdf','missing.pdf','application/pdf',1024),
   '22023','evidence metadata cannot reference a missing Storage object'
 );
+select public.rejected(
+  format('select public.review_provider_application(%L,%L,%L)', :'test_application_id','approved','self approval attempt'),
+  '42501','provider cannot approve its own application'
+);
 reset role;
 
 -- A provider cannot approve itself or be granted access before approval.
@@ -87,6 +91,11 @@ set role authenticated;
 set request.jwt.claim.sub = :'asset_owner_id';
 select public.grant_provider_asset_access(:'test_asset_id'::uuid,:'test_provider_id'::uuid) as private_authorization_id \gset
 select public.ok((select scopes=array['service_record_create']::text[] from public.provider_asset_authorizations where id=:'private_authorization_id'::uuid),'default authorization permits private service records only');
+select public.ok((select count(*)=1 from public.provider_asset_authorizations where id=:'private_authorization_id'::uuid),'asset owner can view provider authorizations');
+select public.rejected(
+  format('select public.grant_provider_asset_access(%L,%L)', :'test_asset_id', :'test_provider_id'),
+  '23505','duplicate active provider authorization is rejected'
+);
 reset role;
 
 set role authenticated;
