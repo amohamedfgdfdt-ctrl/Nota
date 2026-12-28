@@ -182,7 +182,7 @@ export function Landing() {
       </main>
 
       {signedIn && (
-        <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? 'grid-cols-5' : 'grid-cols-4'} gap-1 border-t border-deep/15 bg-white p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] md:hidden print:hidden`}>
+        <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? 'grid-cols-6' : 'grid-cols-4'} gap-1 border-t border-deep/15 bg-white p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] md:hidden print:hidden`}>
           {workspaceLinks.map(({ to, key }) => {
             const active = path === to || (to !== '/' && path.startsWith(to + '/'))
             return (
