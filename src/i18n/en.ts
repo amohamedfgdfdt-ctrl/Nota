@@ -147,5 +147,6 @@ export const en = {
   selectVerifiedProvider: 'Select a verified provider', grantProviderAccess: 'Grant access', noVerifiedProviders: 'No verified providers are currently available.',
   activeAuthorization: 'Active access', revokeAccess: 'Revoke access', providerAccessGranted: 'Provider access granted.', providerAccessRevoked: 'Provider access revoked.',
 
+  optionalExpiry: 'Access expiration (optional)',
 }
 export type Key = keyof typeof en
