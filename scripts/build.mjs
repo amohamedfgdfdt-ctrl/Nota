@@ -54,11 +54,12 @@ const head = (extra) => `<!doctype html><html lang="en" dir="ltr"><head><meta ch
 <meta property="og:type" content="website"><meta property="og:site_name" content="NOTA">
 <meta property="og:title" content="NOTA — Every Asset Has a Record">
 <meta property="og:description" content="A permanent digital identity and verified service history for physical assets.">
-<meta property="og:url" content="${appUrl}"><meta property="og:image" content="${appUrl}brand/og-image.svg">
-<meta property="og:image:type" content="image/svg+xml"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="${appUrl}">
+<meta property="og:image" content="${appUrl}brand/icon-512.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
+<meta property="og:image" content="${appUrl}brand/og-image.svg"><meta property="og:image:type" content="image/svg+xml"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="NOTA — Every Asset Has a Record">
 <meta name="twitter:description" content="A permanent digital identity and verified service history for physical assets.">
-<meta name="twitter:image" content="${appUrl}brand/og-image.svg">
+<meta name="twitter:image" content="${appUrl}brand/icon-512.png">
 <link rel="stylesheet" href="${fonts}">${extra}</head><body><div id="root"></div>`
 
 if (single) {
