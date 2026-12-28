@@ -40,10 +40,10 @@ export function Narrow({ title, children, wide = false }: { title: Key; children
   const { t } = useI18n()
   return (
     <>
-      <header className="mx-auto flex ${wide ? 'max-w-3xl' : 'max-w-md'} items-center justify-between px-5 py-4">
+      <header className={`mx-auto flex ${wide ? 'max-w-3xl' : 'max-w-md'} items-center justify-between px-5 py-4`}>
         <Link to="/" className="py-1"><Logo /></Link><LanguageSwitch />
       </header>
-      <main className="mx-auto ${wide ? 'max-w-3xl pb-8 pt-3' : 'max-w-md pb-16 pt-6'} px-5">
+      <main className={`mx-auto ${wide ? 'max-w-3xl pb-8 pt-3' : 'max-w-md pb-16 pt-6'} px-5`}>
         <h1 className="mb-6 text-3xl font-semibold tracking-tight text-deep">{t(title)}</h1>
         {children}
       </main>
