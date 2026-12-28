@@ -16,6 +16,11 @@ select (:'public_registration'::jsonb ->> 'asset_id') as public_asset_id \gset
 select (:'public_registration'::jsonb ->> 'qr_token') as public_token \gset
 select nota_id as public_nota_id from public.assets where id = :'public_asset_id'::uuid \gset
 
+-- Diagnose the exact Storage RLS predicates before attempting the write.
+select public.ok(auth.uid() = '00000000-0000-0000-0000-00000000000e'::uuid, 'storage test has authenticated owner claim');
+select public.ok((storage.foldername(:'private_nota_id' || '/manual.pdf'))[1] = :'private_nota_id', 'storage foldername returns the expected NOTA folder');
+select public.ok(private.can_manage_asset(:'private_asset_id'::uuid), 'storage policy owner-management predicate passes');
+select public.ok(exists(select 1 from public.assets where id = :'private_asset_id'::uuid), 'storage policy can see the owned asset row');
 -- Storage object writes must be scoped to the caller's current asset and correct folder.
 insert into storage.objects(bucket_id, name) values ('nota-private-asset-files', :'private_nota_id' || '/manual.pdf');
 insert into storage.objects(bucket_id, name) values ('nota-public-asset-images', :'public_nota_id' || '/cover.webp');
