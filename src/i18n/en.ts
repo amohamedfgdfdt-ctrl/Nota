@@ -12,7 +12,7 @@ export const en = {
   refresh: 'Refresh',
   login: 'Log in', start: 'Start for free', explore: 'Explore how it works', account: 'My account',
   heroLead: 'A permanent digital identity for every asset, with a trusted history that follows it everywhere.',
-  stage: 'Asset registration, permanent NOTA IDs and QR passports are now available. Provider service records and ownership transfers are being developed next.',
+  stage: 'Asset registration, permanent NOTA IDs and QR passports are available. Verified providers can add attributed service records after the asset owner grants access; ownership transfer is planned for a later phase.',
 
   sampleTitle: 'Illustration, not a real record', sampleAsset: 'Industrial sewing machine',
   sample1: 'Registered by its first owner', sample1By: 'Entered by owner',
@@ -23,7 +23,7 @@ export const en = {
   howTitle: 'How NOTA will work',
   how1: 'Register the asset', how1Body: 'Describe it and add photos. NOTA gives it an Asset ID that never changes.',
   how2: 'Attach its QR code', how2Body: 'Anyone who scans it sees only the details approved for the public.',
-  how3: 'Build its history', how3Body: 'Planned: approved providers will add attributable service records for the owner to review.',
+  how3: 'Build its history', how3Body: 'Approved providers can add attributable service records after the asset owner grants a specific permission.',
   how4: 'Pass it on', how4Body: 'Planned: a two-party transfer will move the asset record to its next owner.',
 
   idTitle: 'The identity belongs to the asset',
@@ -36,7 +36,7 @@ export const en = {
 
   whoTitle: 'For people, providers and businesses',
   who1: 'Owners and buyers', who1Body: 'Keep asset identity details together. A public passport shows only the details its owner chose to share.',
-  who2: 'Technicians and workshops', who2Body: 'Provider verification and service records are planned for a later release.',
+  who2: 'Technicians and workshops', who2Body: 'Apply for provider verification, then add attributed service records after NOTA approval and the asset owner’s permission.',
   who3: 'Businesses', who3Body: 'Register assets under an organisation and manage access through its existing membership roles.',
 
   secTitle: 'Private unless approved for the public',
