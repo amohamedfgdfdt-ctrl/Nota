@@ -40,7 +40,7 @@ export function Landing() {
       </header>
 
       <main>
-        <section className={\`\${wrap} grid items-center gap-10 pb-14 pt-8 lg:grid-cols-[.9fr_1.1fr] lg:pb-16 lg:pt-12\`}>
+        <section className={`${wrap} grid items-center gap-10 pb-14 pt-8 lg:grid-cols-[.9fr_1.1fr] lg:pb-16 lg:pt-12`}>
           <div>
             <p className="mb-4 inline-flex rounded-full border border-emerald/30 bg-white px-3 py-1 text-xs font-semibold text-deep">{t('sampleTitle')}</p>
             <h1 className="text-5xl font-semibold leading-[1.05] tracking-tight text-deep sm:text-6xl">{t('tagline')}</h1>
@@ -64,18 +64,18 @@ export function Landing() {
           </div>
         </section>
         <section id="how" className="bg-white py-12 sm:py-14"><div className={wrap}>
-          <div className="flex flex-wrap items-end justify-between gap-3"><h2 className={\`\${h2} text-deep\`}>{t('howTitle')}</h2><p className="max-w-md text-sm text-forest/65">{t('whoTitle')}</p></div>
-          <ol className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{([1, 2, 3, 4] as const).map(n => <li key={n} className="rounded-xl border border-deep/10 bg-cream/60 p-4"><span className="text-2xl font-semibold text-emerald" aria-hidden="true">0{n}</span><h3 className="mt-2 font-semibold text-deep">{t(\`how\${n}\`)}</h3><p className="mt-1 text-sm leading-6 text-forest/75">{t(\`how\${n}Body\`)}</p></li>)}</ol>
-          <div className="mt-8 grid gap-4 border-t border-deep/10 pt-6 md:grid-cols-3">{([1, 2, 3] as const).map(n => <div key={n}><h3 className="font-semibold text-deep">{t(\`who\${n}\`)}</h3><p className="mt-1 text-sm leading-6 text-forest/70">{t(\`who\${n}Body\`)}</p></div>)}</div>
+          <div className="flex flex-wrap items-end justify-between gap-3"><h2 className={`${h2} text-deep`}>{t('howTitle')}</h2><p className="max-w-md text-sm text-forest/65">{t('whoTitle')}</p></div>
+          <ol className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{([1, 2, 3, 4] as const).map(n => <li key={n} className="rounded-xl border border-deep/10 bg-cream/60 p-4"><span className="text-2xl font-semibold text-emerald" aria-hidden="true">0{n}</span><h3 className="mt-2 font-semibold text-deep">{t(`how${n}`)}</h3><p className="mt-1 text-sm leading-6 text-forest/75">{t(`how${n}Body`)}</p></li>)}</ol>
+          <div className="mt-8 grid gap-4 border-t border-deep/10 pt-6 md:grid-cols-3">{([1, 2, 3] as const).map(n => <div key={n}><h3 className="font-semibold text-deep">{t(`who${n}`)}</h3><p className="mt-1 text-sm leading-6 text-forest/70">{t(`who${n}Body`)}</p></div>)}</div>
         </div></section>
-        <section id="privacy" className="bg-deep py-12 text-cream sm:py-14"><div className={\`\${wrap} grid gap-8 lg:grid-cols-2\`}>
+        <section id="privacy" className="bg-deep py-12 text-cream sm:py-14"><div className={`${wrap} grid gap-8 lg:grid-cols-2`}>
           <div><h2 className={h2}>{t('idTitle')}</h2><p className="mt-4 max-w-xl leading-7 text-cream/80">{t('idBody')}</p><h3 className="mt-7 text-xl font-semibold">{t('recTitle')}</h3><p className="mt-2 text-sm leading-6 text-cream/75">{t('recBody')}</p></div>
           <div><ul className="grid gap-3 rounded-2xl bg-cream p-5 text-forest sm:grid-cols-2">{([['provider','keyProvider'],['owner','keyOwner'],['transfer','keyTransfer'],['disputed','keyDisputed']] as const).map(([kind,key]) => <li key={key} className="flex items-center gap-3"><Mark kind={kind}/>{t(key)}</li>)}</ul><ul className="mt-5 space-y-3 text-sm leading-6">{(['sec1','sec2','sec3'] as const).map(k => <li key={k} className="border-s-4 border-emerald ps-4">{t(k)}</li>)}</ul><p className="mt-4 text-xs text-champagne">{t('recNote')}</p></div>
         </div></section>
         <section id="pricing" className="bg-champagne py-12 sm:py-14"><div className={wrap}>
-          <h2 className={\`\${h2} text-deep\`}>{t('priceTitle')}</h2><p className="mt-2 text-forest/75">{t('priceIntro')}</p>
-          <ul className="mt-6 grid gap-3 md:grid-cols-3">{([1,2,3] as const).map(n => <li key={n} className="rounded-xl bg-cream p-5"><h3 className="font-semibold text-deep">{t(\`price\${n}\`)}</h3><p className="mt-2 text-sm leading-6 text-forest/75">{t(\`price\${n}Body\`)}</p></li>)}</ul>
-          <div className="mt-8 grid gap-6 lg:grid-cols-[.7fr_1.3fr]"><h2 className="text-xl font-semibold text-deep">{t('faqTitle')}</h2><div className="grid gap-x-8 sm:grid-cols-2">{([1,2,3,4] as const).map(n => <details key={n} className="border-t border-deep/20 py-2"><summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-deep">{t(\`q\${n}\`)}</summary><p className="pb-3 text-sm leading-6 text-forest/75">{t(\`a\${n}\`)}</p></details>)}</div></div>
+          <h2 className={`${h2} text-deep`}>{t('priceTitle')}</h2><p className="mt-2 text-forest/75">{t('priceIntro')}</p>
+          <ul className="mt-6 grid gap-3 md:grid-cols-3">{([1,2,3] as const).map(n => <li key={n} className="rounded-xl bg-cream p-5"><h3 className="font-semibold text-deep">{t(`price${n}`)}</h3><p className="mt-2 text-sm leading-6 text-forest/75">{t(`price${n}Body`)}</p></li>)}</ul>
+          <div className="mt-8 grid gap-6 lg:grid-cols-[.7fr_1.3fr]"><h2 className="text-xl font-semibold text-deep">{t('faqTitle')}</h2><div className="grid gap-x-8 sm:grid-cols-2">{([1,2,3,4] as const).map(n => <details key={n} className="border-t border-deep/20 py-2"><summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-deep">{t(`q${n}`)}</summary><p className="pb-3 text-sm leading-6 text-forest/75">{t(`a${n}`)}</p></details>)}</div></div>
         </div></section>
       </main>
 
