@@ -391,7 +391,7 @@ using (bucket_id='nota-provider-evidence' and (
     select 1 from public.provider_application_evidence e
     join public.provider_applications a on a.id=e.application_id
     join public.providers p on p.id=a.provider_id
-    where e.object_path=name and p.owner_user_id=auth.uid()
+    where e.object_path=objects.name and p.owner_user_id=auth.uid()
   )
 ));
 create policy provider_evidence_storage_insert on storage.objects for insert to authenticated
