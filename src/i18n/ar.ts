@@ -144,7 +144,7 @@ export const ar: Record<Key, string> = {
   publishServiceRecord: 'مشاركة الملخص العام في جواز الأصل', serviceAttributionNotice: 'سيُنسب السجل إلى حساب مقدم الخدمة الموثّق. لا تضمن NOTA جودة الإصلاح أو دقة التشخيص.',
   serviceRecordCreated: 'تم إنشاء سجل الخدمة.', createServiceRecord: 'حفظ سجل الخدمة',
 
-  providerReviewTitle: 'طلبات اعتماد مقدمي الخدمة', providerReviewSubtitle: 'راجع الطلبات واتخذ قرارات حالة مقدم الخدمة.',
+  providerReviewNav: 'مراجعة', providerReviewTitle: 'طلبات اعتماد مقدمي الخدمة', providerReviewSubtitle: 'راجع الطلبات واتخذ قرارات حالة مقدم الخدمة.',
   noProviderApplications: 'لا توجد طلبات متاحة للمراجعة، أو أن هذا الحساب لا يملك صلاحية المراجعة.',
   reviewNote: 'ملاحظة المراجعة أو سبب القرار', approveProvider: 'اعتماد مقدم الخدمة', requestMoreInfo: 'طلب معلومات إضافية', rejectProvider: 'رفض الطلب',
 
