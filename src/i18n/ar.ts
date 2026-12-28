@@ -123,4 +123,16 @@ export const ar: Record<Key, string> = {
   errNetwork: 'تعذر الاتصال بـ NOTA. تحقق من الإنترنت وأعد المحاولة.',
   errConfig: 'الحسابات غير متصلة في هذه المعاينة، ولم يُرسل أي شيء.',
   errSession: 'انتهت جلستك. سجّل الدخول من جديد.', errGeneric: 'لم تنجح العملية. أعد المحاولة.',
+
+  providerCenterTitle: 'مركز مقدمي الخدمة', providerCenterSubtitle: 'قدّم طلب اعتماد NOTA وتابع حالة مراجعته.',
+  providerAccount: 'حساب مقدم الخدمة', providerAccountRequired: 'هذا الحساب غير مسجل كمقدم خدمة. أنشئ حسابًا من نوع مقدم خدمة للتقديم.',
+  providerApplication: 'طلب اعتماد مقدم الخدمة', providerApplicationSent: 'تم إرسال طلبك للمراجعة.',
+  providerLegalName: 'اسم النشاط أو الاسم القانوني', providerDescription: 'صف خدماتك وخبرتك',
+  providerCategories: 'فئات الخدمات (افصل بينها بفواصل)', providerCategoriesHint: 'مثال: صيانة المركبات، الإصلاحات الكهربائية.',
+  providerContactEmail: 'بريد التواصل الخاص بالنشاط', providerContactPhone: 'هاتف التواصل (اختياري)',
+  providerRegion: 'نطاق تقديم الخدمة', providerEvidence: 'مستندات داعمة (اختياري)',
+  providerEvidenceHint: 'ملف PDF أو صورة حتى 12 ميجابايت. يُحفظ بشكل خاص ولا يراه إلا أنت ومراجعو NOTA المصرح لهم.',
+  providerReviewDisclaimer: 'إرسال الطلب لا يمنحك صلاحية الوصول إلى الأصول ولا حالة التوثيق. تراجع NOTA البيانات المقدمة.',
+  submitProviderApplication: 'إرسال طلب الاعتماد', applicationStatus: 'حالة الطلب', submittedAt: 'تاريخ الإرسال',
+  draft: 'مسودة', needs_info: 'مطلوب استكمال بيانات', approved: 'تمت الموافقة',
 }
