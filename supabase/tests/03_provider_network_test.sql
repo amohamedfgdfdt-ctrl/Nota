@@ -105,6 +105,18 @@ select public.amend_provider_service_record(
   '{"description":"A detailed inspection was completed and recorded."}'::jsonb
 ) as amendment_id \gset
 select public.ok((select count(*)=1 from public.service_record_amendments where id=:'amendment_id'::uuid),'provider corrections are appended as amendments');
+select public.rejected(
+  format('select public.amend_provider_service_record(%L,%L,%L::jsonb)', :'private_service_record_id','Invalid field correction','{"service_date":"2099-01-01"}'),
+  '22023','provider amendments reject unsupported fields'
+);
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = :'asset_owner_id';
+select public.ok((select count(*)=1 from public.service_records where id=:'private_service_record_id'::uuid),'asset owner can read private provider service records');
+select public.ok((select count(*)=1 from public.service_record_amendments where id=:'amendment_id'::uuid),'asset owner can read append-only corrections');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = :'provider_user_id';
 select public.denied(format('update public.service_records set description=%L where id=%L','Changed in place',:'private_service_record_id'),'service records cannot be edited in place');
 select public.denied(format('delete from public.service_record_amendments where id=%L',:'amendment_id'),'amendments cannot be deleted');
 reset role;
