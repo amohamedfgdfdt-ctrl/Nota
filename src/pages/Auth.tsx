@@ -4,7 +4,7 @@ import type { Key } from '../i18n/en.ts'
 import { api } from '../lib/api.ts'
 import { ApiError } from '../lib/supabase.ts'
 import { check, email, loginSchema, password, signUpSchema, type Errors } from '../lib/validation.ts'
-import { href, Link, navigate } from '../lib/router.tsx'
+import { absoluteHref, Link, navigate } from '../lib/router.tsx'
 import { Button, Field, field, Narrow, Notice } from '../components/ui.tsx'
 import { z } from 'zod'
 
@@ -28,7 +28,7 @@ export function useForm() {
     }
   return { errors, error, done, busy, submit }
 }
-const redirect = (path: string) => location.origin + href(path)
+const redirect = (path: string) => absoluteHref(path)
 const link = 'inline-flex min-h-11 items-center font-semibold text-deep underline underline-offset-4'
 
 export function SignUp() {
