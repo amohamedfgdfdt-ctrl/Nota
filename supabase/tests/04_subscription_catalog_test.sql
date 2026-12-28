@@ -38,7 +38,7 @@ reset role;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000002a';
 insert into public.provider_plan_requests(provider_id,plan_id,requested_by,billing_interval)
-values (:'provider_id', :'pro_plan_id', auth.uid(), 'monthly');
+values (current_setting('test.provider_id')::uuid, current_setting('test.pro_plan_id')::uuid, auth.uid(), 'monthly');
 do $test$
 begin
   if (select count(*) from public.provider_plan_requests where requested_by=auth.uid()) <> 1 then
