@@ -35,6 +35,7 @@ jobs:
         env:
           BASE_PATH: /Nota/
           HASH_ROUTING: 'true'
+          APP_URL: https://amohamedfgdfdt-ctrl.github.io/Nota/
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       - name: Configure Pages
