@@ -117,6 +117,22 @@ export function createClient(url: string, anonKey: string, fetcher: typeof fetch
     current: stored,
     onChange(l: () => void) { listeners.add(l); return () => { listeners.delete(l) } },
 
+    async consumeAuthCallback(hash: string): Promise<'signup' | 'recovery' | null> {
+      const params = new URLSearchParams(hash.replace(/^#/, ''))
+      const accessToken = params.get('access_token')
+      const refreshToken = params.get('refresh_token')
+      const type = params.get('type')
+      if (!accessToken || !refreshToken || (type !== 'signup' && type !== 'recovery')) return null
+      const user = await call('/auth/v1/user', { token: accessToken })
+      if (!user?.id) throw new ApiError('errGeneric')
+      save({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+        user_id: user.id,
+        expires_at: Math.floor(Date.now() / 1000) + Math.max(60, Number(params.get('expires_in') ?? 3600)),
+      })
+      return type
+    },
     async signUp(email: string, password: string, meta: Record<string, string>, redirectTo: string) {
       const d = await call(`/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`, { method: 'POST', body: { email, password, data: meta } })
       if (d.access_token) save(toSession(d))
