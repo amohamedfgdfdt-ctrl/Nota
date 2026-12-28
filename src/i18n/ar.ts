@@ -97,7 +97,7 @@ export const ar: Record<Key, string> = {
   qrRotate: 'إنشاء رمز جديد', qrRotateHint: 'سيؤدي ذلك فورًا إلى إبطال رمز QR السابق.', qrRotateDone: 'تم إنشاء رمز QR جديد.',
   assetNotFound: 'تعذر العثور على الأصل أو ليست لديك صلاحية الوصول إليه.', publicAssetNotFound: 'هذا الجواز غير متاح أو أنه خاص.',
   ownershipStatus: 'حالة الملكية', currentOwnership: 'الملكية مسجلة حاليًا', ownershipUnavailable: 'لا يوجد سجل ملكية حالي',
-  serviceHistoryTitle: 'سجل الخدمة', noPublicServiceHistory: 'لم تُشارك سجلات صيانة من مقدمي الخدمة للعامة بعد. هذه الميزة ضمن مرحلة لاحقة.',
+  serviceHistoryTitle: 'سجل الخدمة', noPublicServiceHistory: 'لم تُشارك سجلات خدمة من مقدمي الخدمة للعامة لهذا الأصل بعد.', verifiedProvider: 'مقدم خدمة موثّق',
   publicPassportTitle: 'جواز الأصل الرقمي', publicRecordNotice: 'معلومات عامة أدخلها المالك. NOTA ليس سجلًا حكوميًا للملكية.',
   ownerPrivate: 'بيانات المالك خاصة',
   privateDocumentsHint: 'تظل المستندات خاصة، بما فيها الصور أو النسخ الممسوحة ضوئيًا المحددة في هذا الحقل.',
