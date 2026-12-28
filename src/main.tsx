@@ -8,6 +8,7 @@ import { recoveryToken } from './lib/supabase.ts'
 import { Account } from './pages/Account.tsx'
 import { AssetDetail, AssetNew, Assets, PublicPassport } from './pages/Assets.tsx'
 import { Dashboard } from './pages/Dashboard.tsx'
+import { ProviderCenter } from './pages/ProviderCenter.tsx'
 import { Narrow, primary } from './components/ui.tsx'
 
 // Read the recovery token once, then remove it from the address bar and history.
@@ -24,6 +25,7 @@ function App() {
   useEffect(() => { scrollTo(0, 0) }, [path])
   if (path.startsWith('/p/')) return <PublicPassport token={decodeURIComponent(path.slice(3))} />
   if (path === '/dashboard') return <Dashboard />
+  if (path === '/provider') return <ProviderCenter />
   if (path === '/assets') return <Assets />
   if (path === '/assets/new') return <AssetNew />
   if (path.startsWith('/assets/')) return <AssetDetail id={decodeURIComponent(path.slice('/assets/'.length))} />
