@@ -19,6 +19,8 @@ type AssetRow = {
 type CreatedAsset = { asset_id: string; nota_id: string; qr_token: string }
 type ProviderOption = { provider_id: string; display_name: string; kind: string }
 type ProviderAuthorization = { id: string; provider_id: string; expires_at: string | null; revoked_at: string | null; scopes: string[] }
+type ServiceRecord = { id: string; service_type: string; service_date: string; description: string; provider_name_snapshot: string; provider_verified_at_creation: boolean; public_summary: string | null; is_public: boolean; created_at: string }
+type ServiceRecordAmendment = { id: string; service_record_id: string; reason: string; correction: { description?: string; public_summary?: string | null }; created_at: string }
 type Passport = {
   nota_id: string; name: string; category: Category; brand: string | null; model: string | null
   description: string | null; registered_at: string; status: string; ownership_status: string
@@ -267,6 +269,8 @@ export function AssetDetail({ id }: { id: string }) {
   const [selectedProvider, setSelectedProvider] = useState('')
   const [providerExpiry, setProviderExpiry] = useState('')
   const [allowPublicSummary, setAllowPublicSummary] = useState(false)
+  const [serviceRecords, setServiceRecords] = useState<ServiceRecord[]>([])
+  const [serviceAmendments, setServiceAmendments] = useState<ServiceRecordAmendment[]>([])
 
   const load = useCallback(async () => {
     setLoading(true); setError(null)
@@ -274,12 +278,13 @@ export function AssetDetail({ id }: { id: string }) {
       if (!(await api.session())) return navigate('/login', true)
       const currentSession = await api.session()
       if (!currentSession) return navigate('/login', true)
-      const [assets, timeline, attachments, owners, memberships] = await Promise.all([
+      const [assets, timeline, attachments, owners, memberships, serviceRows] = await Promise.all([
         api.rest(`assets?id=eq.${encodeURIComponent(id)}&select=id,nota_id,name,brand,model,serial_number,purchase_date,description,status,is_public,created_at,asset_categories(key,name_en,name_ar)`),
         api.rest(`asset_events?asset_id=eq.${encodeURIComponent(id)}&select=id,event_type,created_at&order=created_at.desc`),
         api.rest(`asset_attachments?asset_id=eq.${encodeURIComponent(id)}&select=id,bucket_id,object_path,file_name,kind,is_public&order=created_at.desc`),
         api.rest(`asset_owners?asset_id=eq.${encodeURIComponent(id)}&ended_at=is.null&select=owner_user_id,organization_id`),
         api.rest(`organization_members?user_id=eq.${encodeURIComponent(currentSession.user_id)}&select=organization_id,role`),
+        api.rest(`service_records?asset_id=eq.${encodeURIComponent(id)}&select=id,service_type,service_date,description,provider_name_snapshot,provider_verified_at_creation,public_summary,is_public,created_at&order=service_date.desc,created_at.desc`),
       ])
       if (!assets[0]) throw new ApiError('assetNotFound')
       setAsset(assets[0] as AssetRow & { serial_number?: string; description?: string | null; purchase_date?: string | null })
@@ -287,6 +292,13 @@ export function AssetDetail({ id }: { id: string }) {
       const orgManager = currentOwner?.organization_id && memberships.some((m: any) => m.organization_id === currentOwner.organization_id && (m.role === 'owner' || m.role === 'admin'))
       const mayManage = currentOwner?.owner_user_id === currentSession.user_id || Boolean(orgManager)
       setCanManage(mayManage)
+      const records = serviceRows as ServiceRecord[]
+      setServiceRecords(records)
+      const recordIds = records.map((record) => record.id)
+      const amendments = recordIds.length
+        ? await api.rest(`service_record_amendments?service_record_id=in.(${recordIds.join(',')})&select=id,service_record_id,reason,correction,created_at&order=created_at.asc`)
+        : []
+      setServiceAmendments(amendments as ServiceRecordAmendment[])
       if (mayManage) {
         const [providerRows, authorizationRows] = await Promise.all([
           api.rpc('list_verified_providers') as Promise<ProviderOption[]>,
@@ -406,6 +418,7 @@ export function AssetDetail({ id }: { id: string }) {
               <div className="sm:col-span-2"><Button type="submit" disabled={busy}>{busy ? t('saving') : t('save')}</Button></div>
             </form> : <div className="rounded-xl bg-cream p-4 text-sm text-forest/60">{t('readOnlyAccess')}</div>}
             <div className="mt-8 border-t border-deep/10 pt-6"><h3 className="font-semibold text-deep">{t('filesTitle')}</h3>{canManage && <form onSubmit={addFiles} className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end"><label className="min-w-0 flex-1 text-sm"><span className="mb-1.5 block font-semibold">{t('addFiles')}</span><input name="moreFiles" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" className={`${field} py-2`} /><span className="mt-1 block text-xs text-forest/55">{t('uploadHint')}</span></label><Button type="submit" disabled={fileBusy}>{fileBusy ? t('saving') : t('addFiles')}</Button></form>}{files.length ? <ul className="mt-3 space-y-2">{files.map((file) => <li key={file.id} className="flex items-center justify-between gap-3 rounded-xl bg-cream p-3 text-sm"><span className="min-w-0 truncate">{file.file_name}</span><a href={file.href} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-deep underline">{t('openFile')}</a></li>)}</ul> : <p className="mt-2 text-sm text-forest/55">—</p>}</div>
+            <div className="mt-8 border-t border-deep/10 pt-6"><h3 className="font-semibold text-deep">{t('serviceHistoryTitle')}</h3>{serviceRecords.length ? <ol className="mt-4 space-y-4">{serviceRecords.map((record) => <li key={record.id} className="rounded-xl bg-cream/70 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold text-deep">{record.service_type}</h4><span className="text-xs text-forest/55">{record.is_public ? t('publicServiceRecord') : t('privateServiceRecord')}</span></div><p className="mt-1 text-xs text-forest/55"><bdi>{record.provider_name_snapshot}</bdi> · <bdi dir="ltr">{record.service_date}</bdi></p><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-forest/75">{record.description}</p>{record.public_summary && <p className="mt-2 rounded-lg border border-deep/10 bg-white/70 p-3 text-sm leading-6 text-forest/70">{record.public_summary}</p>}{serviceAmendments.filter((amendment) => amendment.service_record_id === record.id).length > 0 && <div className="mt-4 border-t border-deep/10 pt-3"><p className="text-xs font-semibold text-deep">{t('correctionsTitle')}</p><ol className="mt-2 space-y-3">{serviceAmendments.filter((amendment) => amendment.service_record_id === record.id).map((amendment) => <li key={amendment.id} className="border-s-2 border-champagne ps-3"><p className="text-xs text-forest/55">{date(amendment.created_at)}</p><p className="mt-1 text-sm font-medium text-deep">{amendment.reason}</p>{amendment.correction.description && <p className="mt-1 whitespace-pre-wrap text-sm text-forest/70">{amendment.correction.description}</p>}{amendment.correction.public_summary && <p className="mt-1 text-sm text-forest/60">{amendment.correction.public_summary}</p>}</li>)}</ol></div>}</li>)}</ol> : <p className="mt-2 text-sm text-forest/55">{t('noServiceRecords')}</p>}</div>
             <div className="mt-8 border-t border-deep/10 pt-6"><h3 className="font-semibold text-deep">{t('assetStatus')}</h3><p className="mt-2 text-sm text-forest/65">{asset.is_public ? t('publicPassportHint') : t('privatePassportHint')}</p>{canManage && asset.status === 'active' && !confirmArchive && <button type="button" className="mt-4 rounded-lg border border-danger/40 px-4 py-2 text-sm font-semibold text-danger" onClick={() => setConfirmArchive(true)}>{t('archiveAsset')}</button>}{canManage && confirmArchive && <div className="mt-4 rounded-xl border border-danger/25 bg-danger/5 p-4"><p className="text-sm leading-6 text-danger">{t('archiveConfirm')}</p><div className="mt-3 flex gap-2"><button type="button" disabled={busy} onClick={() => void archive()} className="rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white">{busy ? t('saving') : t('archiveAsset')}</button><button type="button" onClick={() => setConfirmArchive(false)} className={secondary}>{t('back')}</button></div></div>}</div>
           </section>
           <aside className="space-y-5">
