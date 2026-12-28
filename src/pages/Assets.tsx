@@ -265,6 +265,7 @@ export function AssetDetail({ id }: { id: string }) {
   const [providerOptions, setProviderOptions] = useState<ProviderOption[]>([])
   const [providerAuthorizations, setProviderAuthorizations] = useState<ProviderAuthorization[]>([])
   const [selectedProvider, setSelectedProvider] = useState('')
+  const [providerExpiry, setProviderExpiry] = useState('')
 
   const load = useCallback(async () => {
     setLoading(true); setError(null)
@@ -324,7 +325,7 @@ export function AssetDetail({ id }: { id: string }) {
     if (!selectedProvider) return
     setBusy(true); setError(null)
     try {
-      await api.rpc('grant_provider_asset_access', { p_asset_id: id, p_provider_id: selectedProvider, p_expires_at: null })
+      await api.rpc('grant_provider_asset_access', { p_asset_id: id, p_provider_id: selectedProvider, p_expires_at: providerExpiry ? new Date(providerExpiry).toISOString() : null })
       setNotice('providerAccessGranted'); await load()
     } catch (x) { setError(x instanceof ApiError ? x.key : 'errGeneric') }
     finally { setBusy(false) }
@@ -410,6 +411,7 @@ export function AssetDetail({ id }: { id: string }) {
                   <option value="">{t('selectVerifiedProvider')}</option>
                   {providerOptions.map(p => <option key={p.provider_id} value={p.provider_id}>{p.display_name} · {t(p.kind as Key)}</option>)}
                 </select>
+                <label className="block text-sm font-semibold">{t('optionalExpiry')}<input type="datetime-local" className={field+' mt-1.5'} value={providerExpiry} onChange={e => setProviderExpiry(e.target.value)}/></label>
                 <Button type="button" disabled={busy || !selectedProvider} onClick={() => void grantProviderAccess()}>{t('grantProviderAccess')}</Button>
               </div> : <p className="mt-3 text-sm text-forest/60">{t('noVerifiedProviders')}</p>}
               {providerAuthorizations.filter(a => !a.revoked_at).length > 0 && <ul className="mt-4 divide-y divide-deep/10">
