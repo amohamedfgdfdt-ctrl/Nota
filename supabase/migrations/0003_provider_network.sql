@@ -50,7 +50,8 @@ create table public.provider_asset_authorizations (
   provider_id uuid not null references public.providers(id) on delete restrict,
   granted_by uuid not null references auth.users(id) on delete restrict,
   scopes text[] not null default array['service_record_create']::text[]
-    check (scopes <@ array['service_record_create']::text[] and cardinality(scopes) > 0),
+    check (scopes <@ array['service_record_create','service_record_public_summary']::text[]
+      and 'service_record_create' = any(scopes) and cardinality(scopes) > 0),
   granted_at timestamptz not null default now(),
   expires_at timestamptz,
   revoked_at timestamptz,
@@ -110,7 +111,7 @@ returns boolean language sql stable security definer set search_path = '' as $$
   )
 $$;
 revoke execute on function private.provider_can_access_asset(uuid,uuid,text) from public, anon;
-grant execute on function private.provider_can_access_asset(uuid,uuid,text) to authenticated;
+revoke execute on function private.provider_can_access_asset(uuid,uuid,text) from authenticated;
 
 -- All writes are RPC-only. The application cannot assign provider status or write service history directly.
 revoke all on public.provider_applications, public.provider_application_evidence,
@@ -179,6 +180,7 @@ begin
   if p_decision not in ('approved','rejected','needs_info') then raise exception 'invalid decision' using errcode='22023'; end if;
   select * into v_app from public.provider_applications where id=p_application_id for update;
   if not found then raise exception 'application not found'; end if;
+  if v_app.status not in ('pending_review','needs_info') then raise exception 'application is not awaiting review' using errcode='22023'; end if;
   select status into v_old from public.providers where id=v_app.provider_id for update;
   v_new := case p_decision when 'approved' then 'verified'::public.provider_status when 'rejected' then 'rejected'::public.provider_status else 'pending_review'::public.provider_status end;
   update public.provider_applications set status=p_decision::public.provider_application_status,reviewed_by=auth.uid(),reviewed_at=now(),review_note=nullif(left(btrim(p_note),1200),'') where id=p_application_id;
@@ -187,15 +189,21 @@ begin
   values(v_app.provider_id,v_old,v_new,auth.uid(),nullif(left(btrim(p_note),1200),''));
 end $$;
 
-create function public.grant_provider_asset_access(p_asset_id uuid,p_provider_id uuid,p_expires_at timestamptz default null)
-returns uuid language plpgsql security definer set search_path = '' as $$
+create function public.grant_provider_asset_access(
+  p_asset_id uuid,p_provider_id uuid,p_expires_at timestamptz default null,
+  p_scopes text[] default array['service_record_create']::text[]
+) returns uuid language plpgsql security definer set search_path = '' as $
 declare v_id uuid;
 begin
   if auth.uid() is null or not private.can_manage_asset(p_asset_id) then raise exception 'asset owner authorization required' using errcode='42501'; end if;
   if not exists(select 1 from public.providers where id=p_provider_id and status='verified') then raise exception 'provider is not verified' using errcode='42501'; end if;
   if p_expires_at is not null and p_expires_at <= now() then raise exception 'expiry must be in the future' using errcode='22023'; end if;
-  insert into public.provider_asset_authorizations(asset_id,provider_id,granted_by,expires_at)
-  values(p_asset_id,p_provider_id,auth.uid(),p_expires_at) returning id into v_id;
+  if p_scopes is null or not ('service_record_create' = any(p_scopes))
+    or not (p_scopes <@ array['service_record_create','service_record_public_summary']::text[]) then
+    raise exception 'invalid provider access scopes' using errcode='22023';
+  end if;
+  insert into public.provider_asset_authorizations(asset_id,provider_id,granted_by,expires_at,scopes)
+  values(p_asset_id,p_provider_id,auth.uid(),p_expires_at,p_scopes) returning id into v_id;
   insert into public.audit_logs(actor_id,action,entity_type,entity_id,details)
   values(auth.uid(),'provider_asset_access_granted','provider_asset_authorization',v_id,
     jsonb_build_object('asset_id',p_asset_id,'provider_id',p_provider_id,'expires_at',p_expires_at));
@@ -228,6 +236,10 @@ begin
   if not found or not private.provider_can_access_asset(p_asset_id,v_provider.id,'service_record_create') then
     raise exception 'verified provider consent required' using errcode='42501';
   end if;
+  if coalesce(p_is_public,false) and (
+    p_public_summary is null or char_length(btrim(p_public_summary)) = 0
+    or not private.provider_can_access_asset(p_asset_id,v_provider.id,'service_record_public_summary')
+  ) then raise exception 'owner consent for public summary required' using errcode='42501'; end if;
   if not exists(select 1 from public.assets where id=p_asset_id and status='active') then raise exception 'asset unavailable'; end if;
   if p_service_type is null or char_length(btrim(p_service_type)) not between 2 and 100
     or p_service_date is null or p_service_date > current_date
@@ -298,9 +310,9 @@ end $$;
 
 
 create function public.list_my_authorized_assets()
-returns table(authorization_id uuid,asset_id uuid,nota_id text,asset_name text,expires_at timestamptz)
+returns table(authorization_id uuid,asset_id uuid,nota_id text,asset_name text,expires_at timestamptz,scopes text[])
 language sql stable security definer set search_path = '' as $$
-  select a.id, a.asset_id, x.nota_id, x.name, a.expires_at
+  select a.id, a.asset_id, x.nota_id, x.name, a.expires_at, a.scopes
   from public.provider_asset_authorizations a
   join public.providers p on p.id=a.provider_id
   join public.assets x on x.id=a.asset_id
@@ -319,6 +331,7 @@ declare v_provider_id uuid; v_application_id uuid; v_id uuid;
 begin
   if auth.uid() is null then raise exception 'authentication required' using errcode='42501'; end if;
   if p_object_path is null or split_part(p_object_path,'/',1)<>auth.uid()::text
+    or not exists (select 1 from storage.objects o where o.bucket_id='nota-provider-evidence' and o.name=p_object_path)
     or p_file_name is null or char_length(p_file_name) not between 1 and 255
     or p_content_type not in ('application/pdf','image/jpeg','image/png','image/webp')
     or p_size_bytes not between 1 and 12582912 then raise exception 'invalid evidence metadata' using errcode='22023'; end if;
@@ -342,7 +355,7 @@ $$;
 
 revoke all on function public.submit_provider_application(text,text,text[],text,text,text),
   public.review_provider_application(uuid,text,text),
-  public.grant_provider_asset_access(uuid,uuid,timestamptz),
+  public.grant_provider_asset_access(uuid,uuid,timestamptz,text[]),
   public.revoke_provider_asset_access(uuid),
   public.create_provider_service_record(uuid,text,date,text,text,text,boolean),
   public.amend_provider_service_record(uuid,text,jsonb),
