@@ -80,6 +80,26 @@ export function ProviderCenter() {
     finally { setBusy(false) }
   }
 
+  async function submitServiceRecord(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const data = new FormData(form)
+    setBusy(true); setError(null); setRecordDone(false)
+    try {
+      await api.rpc('create_provider_service_record', {
+        p_asset_id: String(data.get('asset_id') ?? ''),
+        p_service_type: String(data.get('service_type') ?? ''),
+        p_service_date: String(data.get('service_date') ?? ''),
+        p_description: String(data.get('service_description') ?? ''),
+        p_public_summary: String(data.get('public_summary') ?? '') || null,
+        p_reference_code: String(data.get('reference_code') ?? '') || null,
+        p_is_public: data.get('is_public') === 'on',
+      })
+      setRecordDone(true); form.reset()
+    } catch (cause) { setError(cause instanceof ApiError ? cause.key : 'errGeneric') }
+    finally { setBusy(false) }
+  }
+
   return (
     <Workspace title={t('providerCenterTitle')} subtitle={t('providerCenterSubtitle')}>
       {loading ? <div role="status" className="rounded-2xl bg-white p-8 text-center">{t('loading')}</div> : (
