@@ -266,7 +266,8 @@ begin
   if not found then raise exception 'record not found' using errcode='42501'; end if;
   if p_reason is null or char_length(btrim(p_reason)) not between 5 and 1000
     or p_correction is null or jsonb_typeof(p_correction)<>'object'
-    or (p_correction - array['service_type','service_date','description','public_summary','reference_code']) <> '{}'::jsonb
+    or p_correction = '{}'::jsonb
+    or (p_correction - array['description','public_summary']) <> '{}'::jsonb
     or (p_correction ? 'description' and (
       jsonb_typeof(p_correction->'description') <> 'string'
       or char_length(btrim(p_correction->>'description')) not between 10 and 3000
