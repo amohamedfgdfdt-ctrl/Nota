@@ -37,20 +37,20 @@ export function SignUp() {
   const [type, setType] = useState<'individual' | 'business' | 'provider'>('individual')
   const [confirm, setConfirm] = useState(false)
   return (
-    <Narrow title="signupTitle">
+    <Narrow title="signupTitle" wide>
       {confirm ? <><Notice>{t('checkEmail')}</Notice><Link to="/login" className={link}>{t('login')}</Link></> : (
-        <form noValidate className="space-y-3" onSubmit={f.submit(signUpSchema, async ({ email, password, ...meta }) => {
+        <form noValidate className="grid gap-3 md:grid-cols-2" onSubmit={f.submit(signUpSchema, async ({ email, password, ...meta }) => {
           const r = await api.signUp(email, password, { ...meta, locale }, redirect('/login'))
           r.signedIn ? navigate('/account') : setConfirm(true)
         })}>
-          <fieldset className="mb-3">
+          <fieldset className="mb-1 md:col-span-2">
             <legend className="mb-2 text-sm font-semibold">{t('accountType')}</legend>
-            {(['individual', 'business', 'provider'] as const).map((v) => (
+            <div className="grid gap-2 sm:grid-cols-3">{(['individual', 'business', 'provider'] as const).map((v) => (
               <label key={v} className="mb-2 flex cursor-pointer items-center gap-3 rounded-lg border border-deep/30 bg-white p-3 has-[:checked]:border-deep has-[:checked]:ring-2 has-[:checked]:ring-emerald">
                 <input type="radio" name="account_type" value={v} checked={type === v} onChange={() => setType(v)} className="size-5 accent-deep" />
                 <span><span className="block font-semibold">{t(v)}</span><span className="block text-sm text-forest/70">{t(`${v}Hint`)}</span></span>
               </label>
-            ))}
+            ))}</div>
           </fieldset>
           <Field name="display_name" label={type === 'provider' ? 'providerName' : 'name'} error={f.errors.display_name} autoComplete={type === 'provider' ? 'organization' : 'name'} />
           {type === 'business' && <Field name="organization_name" label="orgName" error={f.errors.organization_name} autoComplete="organization" />}
@@ -64,8 +64,8 @@ export function SignUp() {
           <Field name="email" type="email" label="email" error={f.errors.email} autoComplete="email" />
           <Field name="password" type="password" label="password" hint="passwordHint" error={f.errors.password} autoComplete="new-password" />
           {f.error && <Notice tone="error">{t(f.error)}</Notice>}
-          <Button type="submit" disabled={f.busy} className="w-full">{t('createAccount')}</Button>
-          <Link to="/login" className={link}>{t('haveAccount')}</Link>
+          <Button type="submit" disabled={f.busy} className="w-full md:col-span-2">{t('createAccount')}</Button>
+          <Link to="/login" className={`${link} md:col-span-2`}>{t('haveAccount')}</Link>
         </form>
       )}
     </Narrow>
