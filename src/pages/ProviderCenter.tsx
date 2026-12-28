@@ -173,6 +173,22 @@ export function ProviderCenter() {
                   {application.submitted_at && <p className="mt-2 text-xs text-forest/50">{t('submittedAt')}: <bdi dir="ltr">{new Date(application.submitted_at).toLocaleString()}</bdi></p>}
                 </div>}
               </section>
+              {provider.status === 'verified' && providerPlans.map(plan => {
+                const latestRequest = planRequests.find(request => request.plan_id === plan.id)
+                const priceLabel = plan.price_amount === 0 ? t('freePlan') : plan.price_amount == null ? t('pricePending') : new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', { style: 'currency', currency: plan.currency, maximumFractionDigits: 0 }).format(plan.price_amount)
+                return <section key={plan.id} className="rounded-2xl border border-emerald/25 bg-white p-5 sm:p-7">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div><p className="text-xs font-semibold text-emerald">{t('providerPlansEyebrow')}</p><h2 className="mt-1 text-xl font-semibold text-deep">{locale === 'ar' ? plan.name_ar : plan.name_en}</h2><p className="mt-2 text-sm leading-6 text-forest/65">{locale === 'ar' ? plan.description_ar : plan.description_en}</p></div>
+                    <span className="rounded-xl bg-cream px-3 py-2 text-sm font-semibold text-deep">{priceLabel}</span>
+                  </div>
+                  {latestRequest ? <Notice>{t(latestRequest.status === 'pending' ? 'planRequestPending' : latestRequest.status === 'contacted' ? 'planRequestContacted' : 'planRequestClosed')}</Notice> : <div className="mt-4"><Button type="button" disabled={busy} onClick={() => void requestProfessionalPlan()}>{busy ? t('saving') : t('requestUpgrade')}</Button></div>}
+                  {planRequestDone && <p className="mt-2 text-sm text-emerald">{t('planRequestSent')}</p>}
+                  <p className="mt-3 text-xs leading-5 text-forest/55">{t('paymentsNotActiveBody')}</p>
+                </section>
+              })}
+              {provider.status === 'verified' && (
+                <section className="rounded-2xl border border-deep/10 bg-white p-5 sm:p-7">
+                  <h2 className="text-xl font-semibold text-deep">{t('authorizedAssetsTitle')}</h2>
               {provider.status === 'verified' && (
                 <section className="rounded-2xl border border-deep/10 bg-white p-5 sm:p-7">
                   <h2 className="text-xl font-semibold text-deep">{t('authorizedAssetsTitle')}</h2>
