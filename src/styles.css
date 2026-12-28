@@ -23,3 +23,18 @@
   html[lang="ar"] h1, html[lang="ar"] h2 { line-height: 1.35; }
   :focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 3px; }
 }
+
+
+/* Direction-aware controls and mixed Arabic/Latin text. */
+@layer base {
+  bdi { unicode-bidi: isolate; }
+  input, select, textarea { max-width: 100%; }
+  .nota-field { min-height: 3rem; line-height: 1.5; }
+  .nota-field:focus { outline: none; }
+  select.nota-field { cursor: pointer; padding-inline: 1rem 2.75rem; }
+  textarea.nota-field { min-height: 7rem; padding-block: .75rem; resize: vertical; }
+  html[dir="rtl"] input:not([type="email"]):not([type="password"]),
+  html[dir="rtl"] textarea { text-align: start; unicode-bidi: plaintext; }
+  html[dir="rtl"] select.nota-field { text-align: start; }
+  html[dir="ltr"] select.nota-field { text-align: start; }
+}
