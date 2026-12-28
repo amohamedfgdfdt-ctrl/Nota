@@ -9,6 +9,7 @@ import { Workspace } from '../components/Workspace.tsx'
 
 type Provider = { id: string; status: string; display_name: string; kind: string }
 type AuthorizedAsset = { authorization_id: string; asset_id: string; nota_id: string; asset_name: string; expires_at: string | null }
+type ProviderRecord = { id: string; service_type: string; service_date: string; description: string; public_summary: string | null; created_at: string }
 type Application = {
   id: string; legal_name: string; description: string; service_categories: string[]
   contact_email: string; contact_phone: string | null; service_region: string
@@ -20,6 +21,8 @@ export function ProviderCenter() {
   const [provider, setProvider] = useState<Provider | null>(null)
   const [application, setApplication] = useState<Application | null>(null)
   const [authorizedAssets, setAuthorizedAssets] = useState<AuthorizedAsset[]>([])
+  const [providerRecords, setProviderRecords] = useState<ProviderRecord[]>([])
+  const [amendmentDone, setAmendmentDone] = useState(false)
   const [recordDone, setRecordDone] = useState(false)
   const [userId, setUserId] = useState('')
   const [loading, setLoading] = useState(true)
@@ -39,7 +42,14 @@ export function ProviderCenter() {
       if (current) {
         const apps = await api.rest(`provider_applications?provider_id=eq.${encodeURIComponent(current.id)}&select=id,legal_name,description,service_categories,contact_email,contact_phone,service_region,status,review_note,submitted_at`)
         setApplication((apps[0] as Application | undefined) ?? null)
-        if (current.status === 'verified') setAuthorizedAssets(await api.rpc('list_my_authorized_assets') as AuthorizedAsset[])
+        if (current.status === 'verified') {
+          const [sharedAssets, records] = await Promise.all([
+            api.rpc('list_my_authorized_assets') as Promise<AuthorizedAsset[]>,
+            api.rest(`service_records?provider_id=eq.${encodeURIComponent(current.id)}&select=id,service_type,service_date,description,public_summary,created_at&order=service_date.desc`),
+          ])
+          setAuthorizedAssets(sharedAssets)
+          setProviderRecords(records as ProviderRecord[])
+        }
       }
     } catch (cause) { setError(cause instanceof ApiError ? cause.key : 'errGeneric') }
     finally { setLoading(false) }
@@ -100,6 +110,25 @@ export function ProviderCenter() {
     finally { setBusy(false) }
   }
 
+  async function submitAmendment(event: FormEvent<HTMLFormElement>, recordId: string) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const data = new FormData(form)
+    setBusy(true); setError(null); setAmendmentDone(false)
+    try {
+      await api.rpc('amend_provider_service_record', {
+        p_service_record_id: recordId,
+        p_reason: String(data.get('reason') ?? ''),
+        p_correction: {
+          description: String(data.get('corrected_description') ?? ''),
+          public_summary: String(data.get('corrected_summary') ?? '') || null,
+        },
+      })
+      setAmendmentDone(true); form.reset()
+    } catch (cause) { setError(cause instanceof ApiError ? cause.key : 'errGeneric') }
+    finally { setBusy(false) }
+  }
+
   return (
     <Workspace title={t('providerCenterTitle')} subtitle={t('providerCenterSubtitle')}>
       {loading ? <div role="status" className="rounded-2xl bg-white p-8 text-center">{t('loading')}</div> : (
@@ -136,6 +165,24 @@ export function ProviderCenter() {
                     {recordDone && <Notice>{t('serviceRecordCreated')}</Notice>}
                     <Button type="submit" disabled={busy}>{busy ? t('saving') : t('createServiceRecord')}</Button>
                   </form>}
+                </section>
+              )}
+              {provider.status === 'verified' && providerRecords.length > 0 && (
+                <section className="rounded-2xl border border-deep/10 bg-white p-5 sm:p-7">
+                  <h2 className="text-xl font-semibold text-deep">{t('yourServiceRecords')}</h2>
+                  <div className="mt-4 space-y-4">{providerRecords.map(record => <article key={record.id} className="rounded-xl bg-cream/70 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-deep">{record.service_type}</h3><bdi dir="ltr" className="text-xs text-forest/55">{record.service_date}</bdi></div>
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-forest/70">{record.description}</p>
+                    <details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-deep">{t('addAmendment')}</summary>
+                      <form onSubmit={e => void submitAmendment(e,record.id)} className="mt-3 space-y-3">
+                        <Field name="reason" label="amendmentReason" required minLength={5} maxLength={1000}/>
+                        <label className="block text-sm font-semibold">{t('correctedDescription')}<textarea name="corrected_description" required minLength={10} maxLength={3000} className={field+' mt-1.5 min-h-24 py-3'}/></label>
+                        <label className="block text-sm font-semibold">{t('correctedPublicSummary')}<textarea name="corrected_summary" maxLength={800} className={field+' mt-1.5 min-h-20 py-3'}/></label>
+                        <Button type="submit" disabled={busy}>{t('saveAmendment')}</Button>
+                      </form>
+                    </details>
+                  </article>)}</div>
+                  {amendmentDone && <div className="mt-3"><Notice>{t('amendmentAdded')}</Notice></div>}
                 </section>
               )}
               {provider.status !== 'verified' && (
