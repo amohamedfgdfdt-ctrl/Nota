@@ -149,6 +149,7 @@ export const en = {
   activeAuthorization: 'Active access', revokeAccess: 'Revoke access', providerAccessGranted: 'Provider access granted.', providerAccessRevoked: 'Provider access revoked.',
 
   optionalExpiry: 'Access expiration (optional)',
-    yourServiceRecords: 'Your service records', addAmendment: 'Add a correction or amendment', amendmentReason: 'Reason for correction', correctedDescription: 'Corrected service description', correctedPublicSummary: 'Corrected public summary', saveAmendment: 'Save amendment', amendmentAdded: 'Amendment added. The original service record remains unchanged.',
+    yourServiceRecords: 'Your service records',
+    noServiceRecords: 'No service records have been added to this asset yet.', privateServiceRecord: 'Private owner record', publicServiceRecord: 'Public summary', correctionsTitle: 'Corrections and amendments', addAmendment: 'Add a correction or amendment', amendmentReason: 'Reason for correction', correctedDescription: 'Corrected service description', correctedPublicSummary: 'Corrected public summary', saveAmendment: 'Save amendment', amendmentAdded: 'Amendment added. The original service record remains unchanged.',
 }
 export type Key = keyof typeof en
