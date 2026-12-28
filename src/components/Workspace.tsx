@@ -6,7 +6,7 @@ import { useI18n } from '../i18n/index.tsx'
 import { isPlatformAdmin } from '../lib/api.ts'
 
 const navigation = [
-  { to: '/dashboard', key: 'dashboard' },
+  { to: '/', key: 'dashboard' },
   { to: '/assets', key: 'myAssets' },
   { to: '/provider', key: 'providerCenterTitle' },
   { to: '/account', key: 'settings' },
@@ -30,7 +30,7 @@ export function Workspace({ title, subtitle, children, actions }: {
 
   const links = isAdmin ? [...navigation, { to: '/admin/providers', key: 'providerReviewNav' as const }] : navigation
   const navLink = (to: string, key: typeof navigation[number]['key'] | 'providerReviewNav') => {
-    const active = path === to || (to !== '/dashboard' && path.startsWith(to + '/'))
+    const active = path === to || (to !== '/' && path.startsWith(to + '/'))
     return (
       <Link key={to} to={to} aria-current={active ? 'page' : undefined}
         className={`flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold transition-colors md:justify-start ${active ? 'bg-deep text-cream' : 'text-deep hover:bg-cream'}`}>
