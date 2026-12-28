@@ -4,7 +4,7 @@ import type { Key } from '../i18n/en.ts'
 import { api } from '../lib/api.ts'
 import { ApiError } from '../lib/supabase.ts'
 import { navigate } from '../lib/router.tsx'
-import { Button, Field, Select, field, Notice } from '../components/ui.tsx'
+import { Button, Field, FileField, Select, field, Notice } from '../components/ui.tsx'
 import { Workspace } from '../components/Workspace.tsx'
 
 type Provider = { id: string; status: string; display_name: string; kind: string }
