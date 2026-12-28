@@ -187,4 +187,5 @@ export const ar: Record<Key, string> = {
   signInForEnterprise: 'سجّل الدخول بحساب شركة لطلب عرض سعر للمؤسسات.',
   createBusinessAccount: 'إنشاء حساب شركة',
   contacted: 'تم التواصل', closed: 'مغلق', new: 'جديد', enterprise: 'المؤسسات',
+  pending: 'قيد الانتظار',
 }
