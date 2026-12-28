@@ -147,4 +147,9 @@ export const ar: Record<Key, string> = {
   providerReviewTitle: 'طلبات اعتماد مقدمي الخدمة', providerReviewSubtitle: 'راجع الطلبات واتخذ قرارات حالة مقدم الخدمة.',
   noProviderApplications: 'لا توجد طلبات متاحة للمراجعة، أو أن هذا الحساب لا يملك صلاحية المراجعة.',
   reviewNote: 'ملاحظة المراجعة أو سبب القرار', approveProvider: 'اعتماد مقدم الخدمة', requestMoreInfo: 'طلب معلومات إضافية', rejectProvider: 'رفض الطلب',
+
+  providerAssetAccess: 'صلاحية مقدم الخدمة', providerAssetAccessHint: 'امنح مقدم خدمة موثّقًا صلاحية إنشاء سجلات خدمة لهذا الأصل فقط. يمكنك إلغاء الصلاحية في أي وقت.',
+  selectVerifiedProvider: 'اختر مقدم خدمة موثّقًا', grantProviderAccess: 'منح الوصول', noVerifiedProviders: 'لا يوجد مقدمو خدمة موثّقون متاحون حاليًا.',
+  activeAuthorization: 'صلاحية نشطة', revokeAccess: 'إلغاء الوصول', providerAccessGranted: 'تم منح مقدم الخدمة صلاحية الوصول.', providerAccessRevoked: 'تم إلغاء صلاحية مقدم الخدمة.',
+
 }
