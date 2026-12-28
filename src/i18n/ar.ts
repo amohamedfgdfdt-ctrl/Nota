@@ -135,4 +135,12 @@ export const ar: Record<Key, string> = {
   providerReviewDisclaimer: 'إرسال الطلب لا يمنحك صلاحية الوصول إلى الأصول ولا حالة التوثيق. تراجع NOTA البيانات المقدمة.',
   submitProviderApplication: 'إرسال طلب الاعتماد', applicationStatus: 'حالة الطلب', submittedAt: 'تاريخ الإرسال',
   draft: 'مسودة', needs_info: 'مطلوب استكمال بيانات', approved: 'تمت الموافقة',
+
+  authorizedAssetsTitle: 'الأصول التي شاركها أصحابها مع حسابك', authorizationExpires: 'ينتهي الوصول',
+  noAuthorizedAssets: 'لم يمنحك أي مالك صلاحية الوصول إلى أصل حتى الآن.',
+  newServiceRecord: 'إنشاء سجل خدمة', selectAsset: 'الأصل المصرح به',
+  serviceType: 'نوع الخدمة', serviceDate: 'تاريخ الخدمة', serviceDescription: 'الأعمال المنفذة والنتائج',
+  publicServiceSummary: 'ملخص عام (اختياري)', serviceReference: 'مرجع الخدمة (اختياري)',
+  publishServiceRecord: 'مشاركة الملخص العام في جواز الأصل', serviceAttributionNotice: 'سيُنسب السجل إلى حساب مقدم الخدمة الموثّق. لا تضمن NOTA جودة الإصلاح أو دقة التشخيص.',
+  serviceRecordCreated: 'تم إنشاء سجل الخدمة.', createServiceRecord: 'حفظ سجل الخدمة',
 }
