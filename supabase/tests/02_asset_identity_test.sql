@@ -21,6 +21,14 @@ select public.ok(auth.uid() = '00000000-0000-0000-0000-00000000000e'::uuid, 'sto
 select public.ok((storage.foldername(:'private_nota_id' || '/manual.pdf'))[1] = :'private_nota_id', 'storage foldername returns the expected NOTA folder');
 select public.ok(private.can_manage_asset(:'private_asset_id'::uuid), 'storage policy owner-management predicate passes');
 select public.ok(exists(select 1 from public.assets where id = :'private_asset_id'::uuid), 'storage policy can see the owned asset row');
+select public.ok(exists (
+  select 1 from public.assets a
+  where a.nota_id = (storage.foldername(:'private_nota_id' || '/manual.pdf'))[1]
+    and private.can_manage_asset(a.id)
+    and ('nota-private-asset-files' <> 'nota-public-asset-images' or a.is_public)
+), 'full storage INSERT policy expression passes for private asset');
+select policyname, roles, cmd, qual, with_check
+from pg_policies where schemaname='storage' and tablename='objects';
 -- Storage object writes must be scoped to the caller's current asset and correct folder.
 insert into storage.objects(bucket_id, name) values ('nota-private-asset-files', :'private_nota_id' || '/manual.pdf');
 insert into storage.objects(bucket_id, name) values ('nota-public-asset-images', :'public_nota_id' || '/cover.webp');
