@@ -50,7 +50,10 @@ select public.add_provider_application_evidence(
 select public.ok((select count(*)=1 from public.provider_applications where id=:'test_application_id'::uuid and status='pending_review'),'provider application enters pending review');
 select public.ok((select count(*)=1 from public.provider_application_evidence where id=:'test_evidence_id'::uuid),'uploaded evidence is registered');
 select public.ok((select count(*)=1 from storage.objects where bucket_id='nota-provider-evidence' and name=:'provider_user_id' || '/evidence.pdf'),'provider can read its own registered evidence file');
+reset role;
 select public.ok((select public=false from storage.buckets where id='nota-provider-evidence'),'provider evidence bucket is private');
+set role authenticated;
+set request.jwt.claim.sub = :'provider_user_id';
 set request.jwt.claim.sub = :'asset_owner_id';
 select public.ok((select count(*)=0 from storage.objects where bucket_id='nota-provider-evidence'),'unrelated asset owner cannot read provider evidence files');
 select public.ok((select count(*)=0 from public.provider_application_evidence),'unrelated asset owner cannot read provider evidence metadata');
