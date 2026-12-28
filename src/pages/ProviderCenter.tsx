@@ -8,6 +8,7 @@ import { Button, Field, field, Notice } from '../components/ui.tsx'
 import { Workspace } from '../components/Workspace.tsx'
 
 type Provider = { id: string; status: string; display_name: string; kind: string }
+type AuthorizedAsset = { authorization_id: string; asset_id: string; nota_id: string; asset_name: string; expires_at: string | null }
 type Application = {
   id: string; legal_name: string; description: string; service_categories: string[]
   contact_email: string; contact_phone: string | null; service_region: string
@@ -18,6 +19,8 @@ export function ProviderCenter() {
   const { t } = useI18n()
   const [provider, setProvider] = useState<Provider | null>(null)
   const [application, setApplication] = useState<Application | null>(null)
+  const [authorizedAssets, setAuthorizedAssets] = useState<AuthorizedAsset[]>([])
+  const [recordDone, setRecordDone] = useState(false)
   const [userId, setUserId] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -36,6 +39,7 @@ export function ProviderCenter() {
       if (current) {
         const apps = await api.rest(`provider_applications?provider_id=eq.${encodeURIComponent(current.id)}&select=id,legal_name,description,service_categories,contact_email,contact_phone,service_region,status,review_note,submitted_at`)
         setApplication((apps[0] as Application | undefined) ?? null)
+        if (current.status === 'verified') setAuthorizedAssets(await api.rpc('list_my_authorized_assets') as AuthorizedAsset[])
       }
     } catch (cause) { setError(cause instanceof ApiError ? cause.key : 'errGeneric') }
     finally { setLoading(false) }
@@ -95,6 +99,25 @@ export function ProviderCenter() {
                   {application.submitted_at && <p className="mt-2 text-xs text-forest/50">{t('submittedAt')}: <bdi dir="ltr">{new Date(application.submitted_at).toLocaleString()}</bdi></p>}
                 </div>}
               </section>
+              {provider.status === 'verified' && (
+                <section className="rounded-2xl border border-deep/10 bg-white p-5 sm:p-7">
+                  <h2 className="text-xl font-semibold text-deep">{t('authorizedAssetsTitle')}</h2>
+                  {authorizedAssets.length ? <ul className="mt-4 divide-y divide-deep/10">{authorizedAssets.map(item => <li key={item.authorization_id} className="py-3"><p className="font-semibold text-deep">{item.asset_name}</p><p className="mt-1 text-xs text-forest/60"><bdi dir="ltr">{item.nota_id}</bdi>{item.expires_at ? <> · {t('authorizationExpires')}: <bdi dir="ltr">{new Date(item.expires_at).toLocaleDateString()}</bdi></> : ''}</p></li>)}</ul> : <p className="mt-2 text-sm text-forest/60">{t('noAuthorizedAssets')}</p>}
+                  {authorizedAssets.length > 0 && <form onSubmit={submitServiceRecord} className="mt-6 space-y-3 border-t border-deep/10 pt-5">
+                    <h3 className="font-semibold text-deep">{t('newServiceRecord')}</h3>
+                    <label className="block text-sm font-semibold">{t('selectAsset')}<select name="asset_id" required className={field+' mt-1.5'}>{authorizedAssets.map(item => <option key={item.asset_id} value={item.asset_id}>{item.asset_name} — {item.nota_id}</option>)}</select></label>
+                    <Field name="service_type" label="serviceType" required maxLength={100}/>
+                    <Field name="service_date" label="serviceDate" type="date" required/>
+                    <label className="block text-sm font-semibold">{t('serviceDescription')}<textarea name="service_description" required minLength={10} maxLength={3000} className={field+' mt-1.5 min-h-28 py-3'}/></label>
+                    <label className="block text-sm font-semibold">{t('publicServiceSummary')}<textarea name="public_summary" maxLength={800} className={field+' mt-1.5 min-h-20 py-3'}/></label>
+                    <Field name="reference_code" label="serviceReference"/>
+                    <label className="flex items-start gap-3 rounded-xl bg-cream p-3 text-sm"><input name="is_public" type="checkbox" className="mt-1 size-4 accent-deep"/><span>{t('publishServiceRecord')}</span></label>
+                    <p className="text-xs leading-5 text-forest/60">{t('serviceAttributionNotice')}</p>
+                    {recordDone && <Notice>{t('serviceRecordCreated')}</Notice>}
+                    <Button type="submit" disabled={busy}>{busy ? t('saving') : t('createServiceRecord')}</Button>
+                  </form>}
+                </section>
+              )}
               {provider.status !== 'verified' && (
                 <form onSubmit={submit} className="space-y-4 rounded-2xl border border-deep/10 bg-white p-5 sm:p-7">
                   <h2 className="text-xl font-semibold text-deep">{t('providerApplication')}</h2>
