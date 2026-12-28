@@ -17,10 +17,13 @@ type AssetRow = {
   asset_categories: { key: string; name_en: string; name_ar: string } | { key: string; name_en: string; name_ar: string }[]
 }
 type CreatedAsset = { asset_id: string; nota_id: string; qr_token: string }
+type ProviderOption = { provider_id: string; display_name: string; kind: string }
+type ProviderAuthorization = { id: string; provider_id: string; expires_at: string | null; revoked_at: string | null; scopes: string[] }
 type Passport = {
   nota_id: string; name: string; category: Category; brand: string | null; model: string | null
   description: string | null; registered_at: string; status: string; ownership_status: string
   images: { bucket: string; path: string }[]; timeline: { type: string; at: string }[]
+  service_history?: { service_type: string; service_date: string; provider_name: string; provider_verified: boolean; summary: string | null; recorded_at: string }[]
 }
 
 function categoryName(category: AssetRow['asset_categories'] | Category, locale: 'en' | 'ar') {
@@ -119,7 +122,7 @@ export function Assets() {
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-cream text-xl text-deep" aria-hidden="true">◇</span>
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${asset.status === 'active' ? 'bg-emerald/10 text-deep' : 'bg-forest/10 text-forest/60'}`}>{t(asset.status as Key)}</span>
                   </div>
-                  <p className="text-xs font-semibold tracking-wide text-emerald">{asset.nota_id}</p>
+                  <p className="text-xs font-semibold tracking-wide text-emerald"><bdi dir="ltr">{asset.nota_id}</bdi></p>
                   <h2 className="mt-1 truncate text-lg font-semibold text-deep group-hover:text-emerald">{asset.name}</h2>
                   <p className="mt-1 text-sm text-forest/60">{categoryName(asset.asset_categories, locale)}</p>
                   <p className="mt-4 border-t border-deep/10 pt-3 text-xs text-forest/50">{[asset.brand, asset.model].filter(Boolean).join(' · ') || date(asset.created_at)}</p>
@@ -202,14 +205,14 @@ export function AssetNew() {
     finally { setBusy(false) }
   }
 
-  const passportUrl = created ? `${location.origin}/p/${encodeURIComponent(created.qr_token)}` : ''
+  const passportUrl = created ? absoluteHref(`/p/${encodeURIComponent(created.qr_token)}`) : ''
   const categoryLabel = (c: Category) => locale === 'ar' ? c.name_ar : c.name_en
 
   return (
     <Workspace title={created ? t('assetCreated') : t('addAsset')} subtitle={created ? t('qrWarning') : t('assetsSubtitle')}>
       {created ? (
         <div className="mx-auto max-w-2xl rounded-3xl border border-deep/10 bg-white p-6 shadow-sm sm:p-9">
-          <div className="mb-5 flex items-center gap-3"><span className="grid size-11 place-items-center rounded-full bg-emerald/15 text-2xl text-deep">✓</span><div><h2 className="text-xl font-semibold text-deep">{t('assetCreated')}</h2><p className="text-sm text-forest/60">{t('assetId')}: <strong>{created.nota_id}</strong></p></div></div>
+          <div className="mb-5 flex items-center gap-3"><span className="grid size-11 place-items-center rounded-full bg-emerald/15 text-2xl text-deep">✓</span><div><h2 className="text-xl font-semibold text-deep">{t('assetCreated')}</h2><p className="text-sm text-forest/60">{t('assetId')}: <strong><bdi dir="ltr">{created.nota_id}</bdi></strong></p></div></div>
           {fileWarning && <div className="mb-4"><Notice tone="error">{t('uploadPartialError')}</Notice></div>}
           {error && <div className="mb-4"><Notice tone="error">{t(error)}</Notice></div>}
           <div className="grid gap-7 sm:grid-cols-[1fr_220px] sm:items-center">
@@ -259,6 +262,11 @@ export function AssetDetail({ id }: { id: string }) {
   const [notice, setNotice] = useState<Key | null>(null)
   const [fileBusy, setFileBusy] = useState(false)
   const [canManage, setCanManage] = useState(false)
+  const [providerOptions, setProviderOptions] = useState<ProviderOption[]>([])
+  const [providerAuthorizations, setProviderAuthorizations] = useState<ProviderAuthorization[]>([])
+  const [selectedProvider, setSelectedProvider] = useState('')
+  const [providerExpiry, setProviderExpiry] = useState('')
+  const [allowPublicSummary, setAllowPublicSummary] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true); setError(null)
@@ -277,7 +285,16 @@ export function AssetDetail({ id }: { id: string }) {
       setAsset(assets[0] as AssetRow & { serial_number?: string; description?: string | null; purchase_date?: string | null })
       const currentOwner = owners[0]
       const orgManager = currentOwner?.organization_id && memberships.some((m: any) => m.organization_id === currentOwner.organization_id && (m.role === 'owner' || m.role === 'admin'))
-      setCanManage(currentOwner?.owner_user_id === currentSession.user_id || Boolean(orgManager))
+      const mayManage = currentOwner?.owner_user_id === currentSession.user_id || Boolean(orgManager)
+      setCanManage(mayManage)
+      if (mayManage) {
+        const [providerRows, authorizationRows] = await Promise.all([
+          api.rpc('list_verified_providers') as Promise<ProviderOption[]>,
+          api.rest(`provider_asset_authorizations?asset_id=eq.${encodeURIComponent(id)}&select=id,provider_id,expires_at,revoked_at,scopes&order=granted_at.desc`),
+        ])
+        setProviderOptions(providerRows)
+        setProviderAuthorizations(authorizationRows as ProviderAuthorization[])
+      }
       setEvents(timeline)
       const withLinks = await Promise.all(attachments.map(async (item: any) => ({
         id: item.id, file_name: item.file_name, kind: item.kind,
@@ -300,8 +317,31 @@ export function AssetDetail({ id }: { id: string }) {
     setBusy(true); setError(null); setNotice(null)
     try {
       const token = await api.rpc('rotate_asset_qr', { p_asset_id: id }) as string
-      setQr({ url: `${location.origin}/p/${encodeURIComponent(token)}`, image: '' })
+      setQr({ url: absoluteHref(`/p/${encodeURIComponent(token)}`), image: '' })
       setNotice('qrRotateDone')
+    } catch (x) { setError(x instanceof ApiError ? x.key : 'errGeneric') }
+    finally { setBusy(false) }
+  }
+  async function grantProviderAccess() {
+    if (!selectedProvider) return
+    setBusy(true); setError(null)
+    try {
+      await api.rpc('grant_provider_asset_access', {
+        p_asset_id: id, p_provider_id: selectedProvider,
+        p_expires_at: providerExpiry ? new Date(providerExpiry).toISOString() : null,
+        p_scopes: allowPublicSummary
+          ? ['service_record_create','service_record_public_summary']
+          : ['service_record_create'],
+      })
+      setNotice('providerAccessGranted'); setAllowPublicSummary(false); await load()
+    } catch (x) { setError(x instanceof ApiError ? x.key : 'errGeneric') }
+    finally { setBusy(false) }
+  }
+  async function revokeProviderAccess(authorizationId: string) {
+    setBusy(true); setError(null)
+    try {
+      await api.rpc('revoke_provider_asset_access', { p_authorization_id: authorizationId })
+      setNotice('providerAccessRevoked'); await load()
     } catch (x) { setError(x instanceof ApiError ? x.key : 'errGeneric') }
     finally { setBusy(false) }
   }
@@ -370,6 +410,31 @@ export function AssetDetail({ id }: { id: string }) {
           </section>
           <aside className="space-y-5">
             <div className="rounded-2xl border border-deep/10 bg-white p-5"><h3 className="font-semibold text-deep">{t('qrCode')}</h3><p className="mt-2 text-sm leading-6 text-forest/60">{t('qrRotateHint')}</p>{qr?.image && <div className="mx-auto mt-4 max-w-52 rounded-xl border border-deep/10 p-2"><img src={qr.image} alt={t('qrCode')} className="w-full" /></div>}{canManage && <button type="button" disabled={busy || asset.status !== 'active'} onClick={() => void rotateQr()} className={`${primary} mt-4 w-full`}>{busy ? t('saving') : t('qrRotate')}</button>}{qr?.image && <a href={qr.image} download={`${asset.nota_id}-qr.png`} className={`${secondary} mt-2 w-full`}>{t('downloadQr')}</a>}{qr?.url && <button type="button" className={`${secondary} mt-2 w-full`} onClick={() => void navigator.clipboard?.writeText(qr.url)}>{t('copyLink')}</button>}</div>
+                        {canManage && <div className="rounded-2xl border border-deep/10 bg-white p-5">
+              <h3 className="font-semibold text-deep">{t('providerAssetAccess')}</h3>
+              <p className="mt-2 text-sm leading-6 text-forest/60">{t('providerAssetAccessHint')}</p>
+              {providerOptions.length ? <div className="mt-4 flex flex-col gap-2">
+                <select className={field} value={selectedProvider} onChange={e => setSelectedProvider(e.target.value)} aria-label={t('selectVerifiedProvider')}>
+                  <option value="">{t('selectVerifiedProvider')}</option>
+                  {providerOptions.map(p => <option key={p.provider_id} value={p.provider_id}>{p.display_name} · {t(p.kind as Key)}</option>)}
+                </select>
+                <label className="block text-sm font-semibold">{t('optionalExpiry')}<input type="datetime-local" className={field+' mt-1.5'} value={providerExpiry} onChange={e => setProviderExpiry(e.target.value)}/></label>
+                <label className="flex items-start gap-3 rounded-xl bg-cream p-3 text-sm">
+                  <input type="checkbox" checked={allowPublicSummary} onChange={e => setAllowPublicSummary(e.target.checked)} className="mt-1 size-4 accent-deep"/>
+                  <span>{t('allowPublicServiceSummary')}</span>
+                </label>
+                <Button type="button" disabled={busy || !selectedProvider} onClick={() => void grantProviderAccess()}>{t('grantProviderAccess')}</Button>
+              </div> : <p className="mt-3 text-sm text-forest/60">{t('noVerifiedProviders')}</p>}
+              {providerAuthorizations.filter(a => !a.revoked_at).length > 0 && <ul className="mt-4 divide-y divide-deep/10">
+                {providerAuthorizations.filter(a => !a.revoked_at).map(a => {
+                  const provider = providerOptions.find(p => p.provider_id === a.provider_id)
+                  return <li key={a.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                    <span className="min-w-0"><b className="block truncate">{provider?.display_name ?? t('verifiedProvider')}</b><span className="text-xs text-forest/55">{t('activeAuthorization')}{a.scopes?.includes('service_record_public_summary') ? ' · '+t('publicSummaryPermission') : ''}</span></span>
+                    <button type="button" disabled={busy} onClick={() => void revokeProviderAccess(a.id)} className="shrink-0 font-semibold text-danger underline">{t('revokeAccess')}</button>
+                  </li>
+                })}
+              </ul>}
+            </div>}
             <div className="rounded-2xl border border-deep/10 bg-white p-5"><h3 className="font-semibold text-deep">{t('updated')}</h3><ol className="mt-4 space-y-3">{events.map((event) => <li key={event.id} className="border-s-2 border-emerald ps-3"><p className="text-sm font-medium text-forest">{event.event_type === 'asset_registered' ? t('assetCreated') : event.event_type === 'asset_archived' ? t('archived') : event.event_type === 'qr_rotated' ? t('qrRotateDone') : t('assetUpdated')}</p><time className="text-xs text-forest/50">{date(event.created_at)}</time></li>)}</ol></div>
           </aside>
         </div>
@@ -413,7 +478,7 @@ export function PublicPassport({ token }: { token: string }) {
             <div className="bg-deep px-6 py-8 text-cream sm:px-9"><p className="text-xs font-semibold tracking-[.18em] text-champagne">{passport.nota_id}</p><h1 className="mt-2 text-3xl font-semibold">{passport.name}</h1><p className="mt-2 text-sm text-cream/65">{locale === 'ar' ? passport.category.name_ar : passport.category.name_en}</p></div>
             {passport.images.length > 0 && <div className="grid grid-cols-2 gap-1 bg-cream sm:grid-cols-3">{passport.images.map((img) => <img key={img.path} src={api.publicStorageUrl(img.bucket, img.path)} alt={passport.name} loading="lazy" className="aspect-square w-full object-cover" />)}</div>}
             <div className="grid gap-6 p-6 sm:grid-cols-2 sm:p-9"><div><p className="text-xs font-semibold uppercase tracking-wider text-forest/50">{t('assetBrand')}</p><p className="mt-1 font-semibold text-deep">{passport.brand || '—'}</p></div><div><p className="text-xs font-semibold uppercase tracking-wider text-forest/50">{t('assetModel')}</p><p className="mt-1 font-semibold text-deep">{passport.model || '—'}</p></div><div><p className="text-xs font-semibold uppercase tracking-wider text-forest/50">{t('registeredOn')}</p><p className="mt-1 font-semibold text-deep">{date(passport.registered_at)}</p></div><div><p className="text-xs font-semibold uppercase tracking-wider text-forest/50">{t('assetStatus')}</p><p className="mt-1 font-semibold text-deep">{t(passport.status as Key)}</p></div><div><p className="text-xs font-semibold uppercase tracking-wider text-forest/50">{t('ownershipStatus')}</p><p className="mt-1 font-semibold text-deep">{t(passport.ownership_status === 'current' ? 'currentOwnership' : 'ownershipUnavailable')}</p></div>{passport.description && <div className="sm:col-span-2"><p className="text-xs font-semibold uppercase tracking-wider text-forest/50">{t('assetDescription')}</p><p className="mt-1 whitespace-pre-wrap leading-7 text-forest/80">{passport.description}</p></div>}</div>
-            <section className="border-t border-deep/10 px-6 py-5 sm:px-9"><h2 className="font-semibold text-deep">{t('serviceHistoryTitle')}</h2><p className="mt-2 text-sm text-forest/60">{t('noPublicServiceHistory')}</p></section><div className="border-t border-deep/10 bg-cream/70 px-6 py-5 sm:px-9"><p className="text-sm leading-6 text-forest/70">{t('publicRecordNotice')}</p><p className="mt-2 text-xs text-forest/50">{t('ownerPrivate')}</p></div>
+            <section className="border-t border-deep/10 px-6 py-5 sm:px-9"><h2 className="font-semibold text-deep">{t('serviceHistoryTitle')}</h2>{passport.service_history?.length ? <ol className="mt-4 space-y-4">{passport.service_history.map((record, index) => <li key={`${record.recorded_at}-${index}`} className="border-s-2 border-emerald ps-4"><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold text-deep">{record.service_type}</h3>{record.provider_verified && <span className="rounded-full bg-emerald/10 px-2 py-1 text-xs font-semibold text-deep">{t('verifiedProvider')}</span>}</div><p className="mt-1 text-xs text-forest/55"><bdi>{record.provider_name}</bdi> · <bdi dir="ltr">{record.service_date}</bdi></p>{record.summary && <p className="mt-2 text-sm leading-6 text-forest/75">{record.summary}</p>}</li>)}</ol> : <p className="mt-2 text-sm text-forest/60">{t('noPublicServiceHistory')}</p>}</section><div className="border-t border-deep/10 bg-cream/70 px-6 py-5 sm:px-9"><p className="text-sm leading-6 text-forest/70">{t('publicRecordNotice')}</p><p className="mt-2 text-xs text-forest/50">{t('ownerPrivate')}</p></div>
           </article>
         )}
       </main>
