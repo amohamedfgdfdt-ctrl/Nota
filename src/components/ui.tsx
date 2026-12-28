@@ -26,6 +26,26 @@ export function Field({ label, hint, error, ...input }: { label: Key; hint?: Key
     </div>
   )
 }
+export function FileField({ name, label, accept, multiple = false, hint }: { name: string; label: Key; accept: string; multiple?: boolean; hint?: Key }) {
+  const { t } = useI18n()
+  const id = useId()
+  const [fileNames, setFileNames] = useState<string[]>([])
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{t(label)}</label>
+      <div className="flex min-h-12 min-w-0 items-center gap-3 rounded-xl border border-deep/20 bg-white px-3 py-2 shadow-sm">
+        <input id={id} name={name} type="file" accept={accept} multiple={multiple} className="peer sr-only"
+          onChange={(event) => setFileNames(Array.from(event.currentTarget.files ?? []).map(file => file.name))} />
+        <label htmlFor={id} className="inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-lg border border-deep/15 bg-cream px-3 text-sm font-semibold text-deep hover:bg-champagne peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-emerald">{t('chooseFiles')}</label>
+        <span className="min-w-0 flex-1 truncate text-sm text-forest/60" aria-live="polite" title={fileNames.join('، ')}>
+          {fileNames.length ? fileNames.join('، ') : t('noFileChosen')}
+        </span>
+      </div>
+      {hint && <p className="mt-1 text-xs text-forest/55">{t(hint)}</p>}
+    </div>
+  )
+}
+
 export function Notice({ tone = 'info', children }: { tone?: 'info' | 'error'; children: ReactNode }) {
   return <p role={tone === 'error' ? 'alert' : 'status'}
     className={`rounded-lg border-s-4 bg-white p-4 text-sm ${tone === 'error' ? 'border-danger text-danger' : 'border-emerald'}`}>{children}</p>
