@@ -75,8 +75,8 @@ export function Workspace({ title, subtitle, children, actions }: {
         </footer>
       </div>
 
-      <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? "grid-cols-5" : "grid-cols-4"} gap-1 border-t border-deep/15 bg-white/95 p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden print:hidden">
-        {navigation.map(({ to, key }) => navLink(to, key))}
+      <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? "grid-cols-5" : "grid-cols-4"} gap-1 border-t border-deep/15 bg-white/95 p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden print:hidden`}>
+        {links.map(({ to, key }) => navLink(to, key))}
       </nav>
     </div>
   )
