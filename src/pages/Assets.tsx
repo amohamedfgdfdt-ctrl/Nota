@@ -436,7 +436,8 @@ export function AssetDetail({ id }: { id: string }) {
                   <input type="checkbox" checked={allowPublicSummary} onChange={e => setAllowPublicSummary(e.target.checked)} className="mt-1 size-4 accent-deep"/>
                   <span>{t('allowPublicServiceSummary')}</span>
                 </label>
-                <Button type="button" disabled={busy || !selectedProvider} onClick={() => void grantProviderAccess()}>{t('grantProviderAccess')}</Button>
+                {providerAuthorizations.some(a => a.provider_id === selectedProvider && !a.revoked_at) && <p className="text-xs text-forest/60">{t('providerAlreadyAuthorized')}</p>}
+                <Button type="button" disabled={busy || !selectedProvider || providerAuthorizations.some(a => a.provider_id === selectedProvider && !a.revoked_at)} onClick={() => void grantProviderAccess()}>{t('grantProviderAccess')}</Button>
               </div> : <p className="mt-3 text-sm text-forest/60">{t('noVerifiedProviders')}</p>}
               {providerAuthorizations.filter(a => !a.revoked_at).length > 0 && <ul className="mt-4 divide-y divide-deep/10">
                 {providerAuthorizations.filter(a => !a.revoked_at).map(a => {
