@@ -140,7 +140,7 @@ export const en = {
   publicServiceSummary: 'Public summary (optional)', serviceReference: 'Service reference (optional)',
   publishServiceRecord: 'Share the public summary on the asset passport', serviceAttributionNotice: 'The record will be attributed to your verified provider account. NOTA does not certify repair quality or diagnosis accuracy.',
   serviceRecordCreated: 'Service record created.', createServiceRecord: 'Save service record',
-  providerReviewTitle: 'Provider applications', providerReviewSubtitle: 'Review applications and make provider status decisions.',
+  providerReviewNav: 'Review', providerReviewTitle: 'Provider applications', providerReviewSubtitle: 'Review applications and make provider status decisions.',
   noProviderApplications: 'No provider applications are available to review, or this account does not have review permission.',
   reviewNote: 'Review note or reason', approveProvider: 'Approve provider', requestMoreInfo: 'Request more information', rejectProvider: 'Reject application',
   providerAssetAccess: 'Provider access', providerAssetAccessHint: 'Grant a verified provider permission to create service records for this asset. Access is limited to this asset and can be revoked.',
