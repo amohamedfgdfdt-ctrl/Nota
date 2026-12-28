@@ -10,6 +10,8 @@ import { Workspace } from '../components/Workspace.tsx'
 type Provider = { id: string; status: string; display_name: string; kind: string }
 type AuthorizedAsset = { authorization_id: string; asset_id: string; nota_id: string; asset_name: string; expires_at: string | null; scopes: string[] }
 type ProviderRecord = { id: string; service_type: string; service_date: string; description: string; public_summary: string | null; created_at: string }
+type ProviderPlan = { id: string; code: string; audience: string; name_en: string; name_ar: string; description_en: string; description_ar: string; price_amount: number | null; currency: string; billing_interval: string; features_en: string[]; features_ar: string[] }
+type PlanRequest = { id: string; plan_id: string; status: string; created_at: string }
 type Application = {
   id: string; legal_name: string; description: string; service_categories: string[]
   contact_email: string; contact_phone: string | null; service_region: string
@@ -17,12 +19,14 @@ type Application = {
 }
 
 export function ProviderCenter() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [provider, setProvider] = useState<Provider | null>(null)
   const [application, setApplication] = useState<Application | null>(null)
   const [authorizedAssets, setAuthorizedAssets] = useState<AuthorizedAsset[]>([])
   const [selectedAssetId, setSelectedAssetId] = useState('')
   const [providerRecords, setProviderRecords] = useState<ProviderRecord[]>([])
+  const [providerPlans, setProviderPlans] = useState<ProviderPlan[]>([])
+  const [planRequests, setPlanRequests] = useState<PlanRequest[]>([])
   const [amendmentDone, setAmendmentDone] = useState(false)
   const [recordDone, setRecordDone] = useState(false)
   const [userId, setUserId] = useState('')
@@ -30,6 +34,7 @@ export function ProviderCenter() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<Key | null>(null)
   const [done, setDone] = useState(false)
+  const [planRequestDone, setPlanRequestDone] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true); setError(null)
@@ -44,13 +49,17 @@ export function ProviderCenter() {
         const apps = await api.rest(`provider_applications?provider_id=eq.${encodeURIComponent(current.id)}&select=id,legal_name,description,service_categories,contact_email,contact_phone,service_region,status,review_note,submitted_at`)
         setApplication((apps[0] as Application | undefined) ?? null)
         if (current.status === 'verified') {
-          const [sharedAssets, records] = await Promise.all([
+          const [sharedAssets, records, planRows, requestRows] = await Promise.all([
             api.rpc('list_my_authorized_assets') as Promise<AuthorizedAsset[]>,
             api.rest(`service_records?provider_id=eq.${encodeURIComponent(current.id)}&select=id,service_type,service_date,description,public_summary,created_at&order=service_date.desc`),
+            api.rpcPublic('list_public_subscription_plans') as Promise<ProviderPlan[]>,
+            api.rest(`provider_plan_requests?provider_id=eq.${encodeURIComponent(current.id)}&select=id,plan_id,status,created_at&order=created_at.desc&limit=10`),
           ])
           setAuthorizedAssets(sharedAssets)
           setSelectedAssetId(currentId => sharedAssets.some(item => item.asset_id === currentId) ? currentId : (sharedAssets[0]?.asset_id ?? ''))
           setProviderRecords(records as ProviderRecord[])
+          setProviderPlans(planRows.filter(plan => plan.audience === 'provider' && plan.code === 'provider_pro'))
+          setPlanRequests(requestRows as PlanRequest[])
         }
       }
     } catch (cause) { setError(cause instanceof ApiError ? cause.key : 'errGeneric') }
@@ -92,6 +101,20 @@ export function ProviderCenter() {
     finally { setBusy(false) }
   }
 
+  async function requestProfessionalPlan() {
+    const plan = providerPlans[0]
+    if (!provider || !plan || !userId) return
+    setBusy(true); setError(null); setPlanRequestDone(false)
+    try {
+      await api.rest('provider_plan_requests', {
+        method: 'POST',
+        body: { provider_id: provider.id, plan_id: plan.id, requested_by: userId, billing_interval: plan.billing_interval === 'yearly' || plan.billing_interval === 'custom' ? plan.billing_interval : 'monthly', requested_price: plan.price_amount, currency: plan.currency },
+      })
+      setPlanRequestDone(true)
+      await load()
+    } catch (cause) { setError(cause instanceof ApiError ? cause.key : 'errGeneric') }
+    finally { setBusy(false) }
+  }
   async function submitServiceRecord(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
@@ -150,6 +173,19 @@ export function ProviderCenter() {
                   {application.submitted_at && <p className="mt-2 text-xs text-forest/50">{t('submittedAt')}: <bdi dir="ltr">{new Date(application.submitted_at).toLocaleString()}</bdi></p>}
                 </div>}
               </section>
+              {provider.status === 'verified' && providerPlans.map(plan => {
+                const latestRequest = planRequests.find(request => request.plan_id === plan.id)
+                const priceLabel = plan.price_amount === 0 ? t('freePlan') : plan.price_amount == null ? t('pricePending') : new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', { style: 'currency', currency: plan.currency, maximumFractionDigits: 0 }).format(plan.price_amount)
+                return <section key={plan.id} className="rounded-2xl border border-emerald/25 bg-white p-5 sm:p-7">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div><p className="text-xs font-semibold text-emerald">{t('providerPlansEyebrow')}</p><h2 className="mt-1 text-xl font-semibold text-deep">{locale === 'ar' ? plan.name_ar : plan.name_en}</h2><p className="mt-2 text-sm leading-6 text-forest/65">{locale === 'ar' ? plan.description_ar : plan.description_en}</p></div>
+                    <span className="rounded-xl bg-cream px-3 py-2 text-sm font-semibold text-deep">{priceLabel}</span>
+                  </div>
+                  {latestRequest ? <Notice>{t(latestRequest.status === 'pending' ? 'planRequestPending' : latestRequest.status === 'contacted' ? 'planRequestContacted' : 'planRequestClosed')}</Notice> : <div className="mt-4"><Button type="button" disabled={busy} onClick={() => void requestProfessionalPlan()}>{busy ? t('saving') : t('requestUpgrade')}</Button></div>}
+                  {planRequestDone && <p className="mt-2 text-sm text-emerald">{t('planRequestSent')}</p>}
+                  <p className="mt-3 text-xs leading-5 text-forest/55">{t('paymentsNotActiveBody')}</p>
+                </section>
+              })}
               {provider.status === 'verified' && (
                 <section className="rounded-2xl border border-deep/10 bg-white p-5 sm:p-7">
                   <h2 className="text-xl font-semibold text-deep">{t('authorizedAssetsTitle')}</h2>

@@ -28,12 +28,12 @@ export function Workspace({ title, subtitle, children, actions }: {
     return () => { alive = false }
   }, [])
 
-  const links = isAdmin ? [...navigation, { to: '/admin/providers', key: 'providerReviewNav' as const }] : navigation
-  const navLink = (to: string, key: typeof navigation[number]['key'] | 'providerReviewNav') => {
+  const links = isAdmin ? [...navigation, { to: '/admin/providers', key: 'providerReviewNav' as const }, { to: '/admin/billing', key: 'adminBillingNav' as const }] : navigation
+  const navLink = (to: string, key: typeof navigation[number]['key'] | 'providerReviewNav' | 'adminBillingNav') => {
     const active = path === to || (to !== '/' && path.startsWith(to + '/'))
     return (
       <Link key={to} to={to} aria-current={active ? 'page' : undefined}
-        className={`flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold transition-colors md:justify-start ${active ? 'bg-deep text-cream' : 'text-deep hover:bg-cream'}`}>
+        className={`flex min-h-11 items-center justify-center rounded-xl px-3 ${isAdmin ? 'text-[10px]' : 'text-sm'} font-semibold transition-colors md:justify-start ${active ? 'bg-deep text-cream' : 'text-deep hover:bg-cream'}`}>
         {t(key)}
       </Link>
     )
@@ -73,7 +73,7 @@ export function Workspace({ title, subtitle, children, actions }: {
         </footer>
       </div>
 
-      <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? "grid-cols-5" : "grid-cols-4"} gap-1 border-t border-deep/15 bg-white p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] md:hidden print:hidden`}>
+      <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? "grid-cols-6" : "grid-cols-4"} gap-1 border-t border-deep/15 bg-white p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] md:hidden print:hidden`}>
         {links.map(({ to, key }) => navLink(to, key))}
       </nav>
     </div>
