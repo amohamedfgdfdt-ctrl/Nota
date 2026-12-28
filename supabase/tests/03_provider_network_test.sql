@@ -19,7 +19,7 @@ begin
   foreach f in array array[
     'submit_provider_application(text,text,text[],text,text,text)',
     'review_provider_application(uuid,text,text)',
-    'grant_provider_asset_access(uuid,uuid,timestamp with time zone)',
+    'grant_provider_asset_access(uuid,uuid,timestamp with time zone,text[])',
     'revoke_provider_asset_access(uuid)',
     'create_provider_service_record(uuid,text,date,text,text,text,boolean)',
     'amend_provider_service_record(uuid,text,jsonb)',
