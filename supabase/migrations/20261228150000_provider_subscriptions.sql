@@ -75,7 +75,7 @@ create table public.provider_plan_requests (
   plan_id uuid not null references public.subscription_plans(id) on delete restrict,
   requested_by uuid not null references auth.users(id),
   status text not null default 'pending' check (status in ('pending','contacted','closed')),
-  requested_price numeric(12,2),
+  requested_price numeric(12,2) check (requested_price is null or requested_price >= 0),
   currency text not null default 'EGP' check (currency ~ '^[A-Z]{3}$'),
   billing_interval text not null check (billing_interval in ('monthly','yearly','custom')),
   created_at timestamptz not null default now(),
@@ -111,6 +111,9 @@ create policy provider_plan_requests_insert
     and exists (
       select 1 from public.subscription_plans sp
       where sp.id = plan_id and sp.audience = 'provider' and sp.is_active
+        and sp.price_amount is not distinct from requested_price
+        and sp.currency = provider_plan_requests.currency
+        and sp.billing_interval = provider_plan_requests.billing_interval
     )
   );
 create policy provider_plan_requests_admin_update
