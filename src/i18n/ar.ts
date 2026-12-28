@@ -149,6 +149,7 @@ export const ar: Record<Key, string> = {
   reviewNote: 'ملاحظة المراجعة أو سبب القرار', approveProvider: 'اعتماد مقدم الخدمة', requestMoreInfo: 'طلب معلومات إضافية', rejectProvider: 'رفض الطلب',
 
   providerAssetAccess: 'صلاحية مقدم الخدمة', providerAssetAccessHint: 'امنح مقدم خدمة موثّقًا صلاحية إنشاء سجلات خدمة لهذا الأصل فقط. يمكنك إلغاء الصلاحية في أي وقت.',
+  allowPublicServiceSummary: 'السماح أيضًا لمقدم الخدمة بنشر ملخص خدمة عام في جواز الأصل.', publicSummaryPermission: 'تم السماح بنشر الملخص العام', publicSummaryConsentRequired: 'لم يسمح مالك الأصل بنشر ملخصات الخدمة للعامة لهذا الأصل. يمكنك إنشاء سجلات خدمة خاصة.',
   selectVerifiedProvider: 'اختر مقدم خدمة موثّقًا', grantProviderAccess: 'منح الوصول', noVerifiedProviders: 'لا يوجد مقدمو خدمة موثّقون متاحون حاليًا.',
   activeAuthorization: 'صلاحية نشطة', revokeAccess: 'إلغاء الوصول', providerAccessGranted: 'تم منح مقدم الخدمة صلاحية الوصول.', providerAccessRevoked: 'تم إلغاء صلاحية مقدم الخدمة.',
 
