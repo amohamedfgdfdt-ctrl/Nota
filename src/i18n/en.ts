@@ -46,8 +46,8 @@ export const en = {
   sec2: 'Invoices, ownership documents, serial numbers and personal details stay private by default.',
   sec3: 'Access rules are enforced in the database, not only on screen.',
 
-  priceTitle: 'Free during the first release',
-  priceIntro: 'No payment details, no mandatory plans.',
+  priceTitle: 'Plans for every stage',
+  priceIntro: 'Individuals stay free, providers can choose a professional plan, and organizations can request a tailored enterprise offer.',
   price1: 'Individuals', price1Body: 'Core features free.',
   price2: 'Service providers', price2Body: 'Basic participation free. Paid upgrades may come later.',
   price3: 'Businesses', price3Body: 'Basic tier free. Professional and enterprise plans may come later.',
