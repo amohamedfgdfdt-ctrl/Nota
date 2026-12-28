@@ -18,7 +18,8 @@ export function Field({ label, hint, error, ...input }: { label: Key; hint?: Key
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{t(label)}</label>
       <input id={id} className={field} aria-invalid={Boolean(error)} aria-describedby={`${id}-n`}
-        dir={input.type === 'email' || input.type === 'password' ? 'ltr' : 'auto'} {...input} />
+        dir={input.type === 'email' || input.type === 'password' || input.type === 'date' ? 'ltr' : 'auto'}
+        lang={input.type === 'date' ? 'en-GB' : undefined} {...input} />
       <p id={`${id}-n`} className={`mt-1 text-sm ${error ? 'text-danger' : 'text-forest/70'}`}>
         {error ? t(error) : hint ? t(hint) : null}
       </p>

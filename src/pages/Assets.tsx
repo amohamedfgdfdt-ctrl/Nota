@@ -431,7 +431,7 @@ export function AssetDetail({ id }: { id: string }) {
                   <option value="">{t('selectVerifiedProvider')}</option>
                   {providerOptions.map(p => <option key={p.provider_id} value={p.provider_id}>{p.display_name} · {t(p.kind as Key)}</option>)}
                 </select>
-                <label className="block text-sm font-semibold">{t('optionalExpiry')}<input type="datetime-local" className={field+' mt-1.5'} value={providerExpiry} onChange={e => setProviderExpiry(e.target.value)}/></label>
+                <label className="block text-sm font-semibold">{t('optionalExpiry')}<input type="datetime-local" lang="en-GB" dir="ltr" className={field+' mt-1.5'} value={providerExpiry} onChange={e => setProviderExpiry(e.target.value)}/></label>
                 <label className="flex items-start gap-3 rounded-xl bg-cream p-3 text-sm">
                   <input type="checkbox" checked={allowPublicSummary} onChange={e => setAllowPublicSummary(e.target.checked)} className="mt-1 size-4 accent-deep"/>
                   <span>{t('allowPublicServiceSummary')}</span>
