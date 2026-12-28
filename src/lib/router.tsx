@@ -1,6 +1,7 @@
 import { useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from 'react'
 
 declare const __HASH_ROUTING__: boolean
+declare const __APP_URL__: string
 const listeners = new Set<() => void>()
 const current = () => (__HASH_ROUTING__ ? location.hash.slice(1) || '/' : location.pathname)
 const subscribe = (l: () => void) => {
@@ -9,6 +10,7 @@ const subscribe = (l: () => void) => {
 }
 export const usePath = () => useSyncExternalStore(subscribe, current)
 export const href = (to: string) => (__HASH_ROUTING__ ? '#' + to : to)
+export const absoluteHref = (to: string) => (__HASH_ROUTING__ ? `${__APP_URL__}#${to}` : new URL(to, location.origin).toString())
 export function navigate(to: string, replace = false) {
   history[replace ? 'replaceState' : 'pushState'](null, '', href(to))
   listeners.forEach((l) => l())
