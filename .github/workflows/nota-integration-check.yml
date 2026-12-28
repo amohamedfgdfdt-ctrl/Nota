@@ -25,3 +25,9 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
+      - name: Install local PostgreSQL for migration tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql postgresql-client
+      - name: Apply all migrations and run database security tests
+        run: bash supabase/tests/run.sh
