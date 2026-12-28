@@ -196,17 +196,26 @@ begin
   if p_expires_at is not null and p_expires_at <= now() then raise exception 'expiry must be in the future' using errcode='22023'; end if;
   insert into public.provider_asset_authorizations(asset_id,provider_id,granted_by,expires_at)
   values(p_asset_id,p_provider_id,auth.uid(),p_expires_at) returning id into v_id;
+  insert into public.audit_logs(actor_id,action,entity_type,entity_id,details)
+  values(auth.uid(),'provider_asset_access_granted','provider_asset_authorization',v_id,
+    jsonb_build_object('asset_id',p_asset_id,'provider_id',p_provider_id,'expires_at',p_expires_at));
   return v_id;
 end $$;
 
 create function public.revoke_provider_asset_access(p_authorization_id uuid)
-returns void language plpgsql security definer set search_path = '' as $$
+returns void language plpgsql security definer set search_path = '' as $
+declare v_auth public.provider_asset_authorizations%rowtype;
 begin
   if auth.uid() is null then raise exception 'authentication required' using errcode='42501'; end if;
-  update public.provider_asset_authorizations set revoked_at=now()
-  where id=p_authorization_id and revoked_at is null and private.can_manage_asset(asset_id);
-  if not found then raise exception 'authorization not found or not allowed' using errcode='42501'; end if;
-end $$;
+  select * into v_auth from public.provider_asset_authorizations where id=p_authorization_id for update;
+  if not found or v_auth.revoked_at is not null or not private.can_manage_asset(v_auth.asset_id) then
+    raise exception 'authorization not found or not allowed' using errcode='42501';
+  end if;
+  update public.provider_asset_authorizations set revoked_at=now() where id=p_authorization_id;
+  insert into public.audit_logs(actor_id,action,entity_type,entity_id,details)
+  values(auth.uid(),'provider_asset_access_revoked','provider_asset_authorization',p_authorization_id,
+    jsonb_build_object('asset_id',v_auth.asset_id,'provider_id',v_auth.provider_id));
+end $;
 
 create function public.create_provider_service_record(
   p_asset_id uuid,p_service_type text,p_service_date date,p_description text,
