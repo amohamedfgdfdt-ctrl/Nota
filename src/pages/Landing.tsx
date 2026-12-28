@@ -1,9 +1,13 @@
+import { useEffect, useState } from 'react'
 import { useI18n } from '../i18n/index.tsx'
 import type { Key } from '../i18n/en.ts'
 import { Link } from '../lib/router.tsx'
 import { api } from '../lib/api.ts'
 import { Logo } from '../components/Logo.tsx'
 import { LanguageSwitch, primary, secondary } from '../components/ui.tsx'
+import { usePath } from '../lib/router.tsx'
+import { isPlatformAdmin } from '../lib/api.ts'
+import { DashboardContent } from './Dashboard.tsx'
 
 /* Record marks: shape carries the meaning, so it survives colour blindness. */
 const marks = {
@@ -20,7 +24,22 @@ const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behav
 
 export function Landing() {
   const { t } = useI18n()
+  const path = usePath()
   const signedIn = Boolean(api.current())
+  const [isAdmin, setIsAdmin] = useState(false)
+  useEffect(() => {
+    if (!signedIn) return
+    let alive = true
+    void isPlatformAdmin().then((value) => { if (alive) setIsAdmin(value) })
+    return () => { alive = false }
+  }, [signedIn])
+  const workspaceLinks = [
+    { to: '/', key: 'dashboard' as const },
+    { to: '/assets', key: 'myAssets' as const },
+    { to: '/provider', key: 'providerCenterTitle' as const },
+    { to: '/account', key: 'settings' as const },
+    ...(isAdmin ? [{ to: '/admin/providers', key: 'providerReviewNav' as const }] : []),
+  ]
   const nav: [string, Key][] = [['how', 'navHow'], ['privacy', 'navSecurity'], ['pricing', 'navPricing'], ['faq', 'navFaq']]
   const sample: [keyof typeof marks, Key, Key][] = [
     ['owner', 'sample1', 'sample1By'], ['provider', 'sample2', 'sample2By'],
@@ -77,6 +96,18 @@ export function Landing() {
             </div>
           </div>
         </section>
+        {signedIn && (
+          <section className={`${wrap} py-10 sm:py-12`} aria-label={t('dashboardTitle')}>
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-semibold tracking-tight text-deep sm:text-3xl">{t('dashboardTitle')}</h2>
+                <p className="mt-2 text-sm text-forest/70">{t('dashboardSubtitle')}</p>
+              </div>
+              <Link to="/assets/new" className={primary}>{t('addAsset')}</Link>
+            </div>
+            <DashboardContent />
+          </section>
+        )}
         <section id="how" className="bg-white py-12 sm:py-14"><div className={wrap}>
           <div className="flex flex-wrap items-end justify-between gap-3"><h2 className={`${h2} text-deep`}>{t('howTitle')}</h2><p className="max-w-md text-sm text-forest/65">{t('whoTitle')}</p></div>
           <ol className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{([1, 2, 3, 4] as const).map(n => <li key={n} className="rounded-xl border border-deep/10 bg-cream/60 p-4"><span className="text-2xl font-semibold text-emerald" aria-hidden="true">0{n}</span><h3 className="mt-2 font-semibold text-deep">{t(`how${n}`)}</h3><p className="mt-1 text-sm leading-6 text-forest/75">{t(`how${n}Body`)}</p></li>)}</ol>
@@ -93,7 +124,21 @@ export function Landing() {
         </div></section>
       </main>
 
-      <footer className="bg-deep py-10 text-cream">
+      {signedIn && (
+        <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? 'grid-cols-5' : 'grid-cols-4'} gap-1 border-t border-deep/15 bg-white p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] md:hidden print:hidden`}>
+          {workspaceLinks.map(({ to, key }) => {
+            const active = path === to || (to !== '/' && path.startsWith(to + '/'))
+            return (
+              <Link key={to} to={to} aria-current={active ? 'page' : undefined}
+                className={`flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold transition-colors ${active ? 'bg-deep text-cream' : 'text-deep hover:bg-cream'}`}>
+                {t(key)}
+              </Link>
+            )
+          })}
+        </nav>
+      )}
+
+      <footer className={`bg-deep py-10 text-cream ${signedIn ? 'pb-28' : ''}`}>
         <div className={`${wrap} flex flex-wrap items-center justify-between gap-4`}>
           <Logo light /><p>{t('tagline')}</p><LanguageSwitch light />
         </div>
