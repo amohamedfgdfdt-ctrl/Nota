@@ -1,7 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { I18nProvider, useI18n } from './i18n/index.tsx'
-import { Link, usePath } from './lib/router.tsx'
+import { Link, navigate, usePath } from './lib/router.tsx'
 import { Landing } from './pages/Landing.tsx'
 import { Forgot, Login, Reset, SignUp } from './pages/Auth.tsx'
 import { recoveryToken } from './lib/supabase.ts'
