@@ -148,9 +148,9 @@ using (exists (select 1 from public.service_records r where r.id = service_recor
 
 -- The client may discover whether to show admin navigation, but cannot read or mutate the admin roster.
 create function public.is_platform_admin()
-returns boolean language sql stable set search_path = '' as $
+returns boolean language sql stable set search_path = '' as $is_platform_admin$
   select auth.uid() is not null and private.is_admin()
-$;
+$is_platform_admin$;
 revoke all on function public.is_platform_admin() from public, anon;
 grant execute on function public.is_platform_admin() to authenticated;
 
