@@ -15,6 +15,7 @@ const require = createRequire(import.meta.url)
 if (existsSync('.env')) process.loadEnvFile('.env')
 const url = single ? '' : process.env.SUPABASE_URL ?? ''
 const key = single ? '' : process.env.SUPABASE_ANON_KEY ?? ''
+const appUrl = (process.env.APP_URL ?? 'https://amohamedfgdfdt-ctrl.github.io/Nota/').replace(/\/?$/, '/')
 if (key.startsWith('sb_secret_') || (key.split('.')[1] && atob(key.split('.')[1]).includes('service_role')))
   throw new Error('SUPABASE_ANON_KEY holds a secret key. Use the anon (public) key.')
 
@@ -39,7 +40,7 @@ const out = await esbuild.build({
   entryPoints: ['src/main.tsx'], bundle: true, minify: true, format: 'iife', write: false, jsx: 'automatic',
   define: {
     'process.env.NODE_ENV': '"production"', __SUPABASE_URL__: JSON.stringify(url),
-    __SUPABASE_ANON_KEY__: JSON.stringify(key), __HASH_ROUTING__: String(single || process.env.HASH_ROUTING === 'true'),
+    __SUPABASE_ANON_KEY__: JSON.stringify(key), __HASH_ROUTING__: String(single || process.env.HASH_ROUTING === 'true'), __APP_URL__: JSON.stringify(appUrl),
   },
 })
 const js = out.outputFiles[0].text
