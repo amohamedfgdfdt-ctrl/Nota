@@ -27,7 +27,7 @@ trap '"${run[@]}" "$bin/pg_ctl" -D "$work/db" -m immediate stop >/dev/null; rm -
 psql_() { "${run[@]}" psql -h "$work" -d postgres -v ON_ERROR_STOP=1 -qX "$@"; }
 psql_ -f 00_supabase_stub.sql
 for m in "$here"/../migrations/*.sql; do psql_ -f "$(basename "$m")"; done
-for test_file in 01_foundation_test.sql 02_asset_identity_test.sql 03_provider_network_test.sql 04_subscription_catalog_test.sql; do
+for test_file in 01_foundation_test.sql 02_asset_identity_test.sql 03_provider_network_test.sql 05_monetization_removed_test.sql; do
   if [ -f "$here/$test_file" ]; then
     psql_ -o /dev/null -f "$here/$test_file" 2>&1 | sed -E 's/^psql:[^ ]+ NOTICE:  //'
   fi
