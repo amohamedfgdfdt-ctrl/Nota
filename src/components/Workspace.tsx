@@ -7,6 +7,7 @@ import { useI18n } from '../i18n/index.tsx'
 const navigation = [
   { to: '/dashboard', key: 'dashboard' },
   { to: '/assets', key: 'myAssets' },
+  { to: '/provider', key: 'providerCenterTitle' },
   { to: '/account', key: 'settings' },
 ] as const
 
