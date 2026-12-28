@@ -5,7 +5,8 @@ import { api } from '../lib/api.ts'
 import { ApiError } from '../lib/supabase.ts'
 import { profileSchema } from '../lib/validation.ts'
 import { Link, navigate } from '../lib/router.tsx'
-import { Button, Field, field, Narrow, Notice, secondary } from '../components/ui.tsx'
+import { Button, Field, field, Notice, secondary } from '../components/ui.tsx'
+import { Workspace } from '../components/Workspace.tsx'
 import { useForm } from './Auth.tsx'
 
 type Data = {
@@ -39,11 +40,11 @@ export function Account() {
 
   const logout = async () => { await api.signOut(); navigate('/') }
   if (!data) return (
-    <Narrow title="accountTitle">
+    <Workspace title={t('accountTitle')}>
       {error ? <div className="space-y-3"><Notice tone="error">{t(error)}</Notice>
         <div className="flex gap-3"><Button onClick={load}>{t('retry')}</Button><button type="button" className={secondary} onClick={logout}>{t('logout')}</button></div></div>
         : <p role="status">{t('loading')}</p>}
-    </Narrow>
+    </Workspace>
   )
   const { profile, memberships, provider } = data
   const row = (label: Key, value: string) => (
@@ -55,7 +56,7 @@ export function Account() {
     if (s) await api.rest(`profiles?id=eq.${encodeURIComponent(s.user_id)}`, { method: 'PATCH', body: { locale: next } }).catch(() => {})
   }
   return (
-    <Narrow title="accountTitle">
+    <Workspace title={t('accountTitle')}>
       <div className="mb-6"><Link to="/assets" className="inline-flex min-h-11 items-center rounded-lg bg-emerald px-5 font-semibold text-forest hover:bg-champagne">{t('assetsTitle')}</Link></div>
       <dl className="mb-6">
         {row('accountType', t(profile.account_type))}
@@ -81,6 +82,6 @@ export function Account() {
         </select>
       </label>
       <button type="button" className={`${secondary} mt-8`} onClick={logout}>{t('logout')}</button>
-    </Narrow>
+    </Workspace>
   )
 }
