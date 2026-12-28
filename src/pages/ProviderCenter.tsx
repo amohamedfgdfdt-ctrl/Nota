@@ -8,7 +8,7 @@ import { Button, Field, field, Notice } from '../components/ui.tsx'
 import { Workspace } from '../components/Workspace.tsx'
 
 type Provider = { id: string; status: string; display_name: string; kind: string }
-type AuthorizedAsset = { authorization_id: string; asset_id: string; nota_id: string; asset_name: string; expires_at: string | null }
+type AuthorizedAsset = { authorization_id: string; asset_id: string; nota_id: string; asset_name: string; expires_at: string | null; scopes: string[] }
 type ProviderRecord = { id: string; service_type: string; service_date: string; description: string; public_summary: string | null; created_at: string }
 type Application = {
   id: string; legal_name: string; description: string; service_categories: string[]
@@ -21,6 +21,7 @@ export function ProviderCenter() {
   const [provider, setProvider] = useState<Provider | null>(null)
   const [application, setApplication] = useState<Application | null>(null)
   const [authorizedAssets, setAuthorizedAssets] = useState<AuthorizedAsset[]>([])
+  const [selectedAssetId, setSelectedAssetId] = useState('')
   const [providerRecords, setProviderRecords] = useState<ProviderRecord[]>([])
   const [amendmentDone, setAmendmentDone] = useState(false)
   const [recordDone, setRecordDone] = useState(false)
@@ -48,6 +49,7 @@ export function ProviderCenter() {
             api.rest(`service_records?provider_id=eq.${encodeURIComponent(current.id)}&select=id,service_type,service_date,description,public_summary,created_at&order=service_date.desc`),
           ])
           setAuthorizedAssets(sharedAssets)
+          setSelectedAssetId(currentId => sharedAssets.some(item => item.asset_id === currentId) ? currentId : (sharedAssets[0]?.asset_id ?? ''))
           setProviderRecords(records as ProviderRecord[])
         }
       }
@@ -154,13 +156,15 @@ export function ProviderCenter() {
                   {authorizedAssets.length ? <ul className="mt-4 divide-y divide-deep/10">{authorizedAssets.map(item => <li key={item.authorization_id} className="py-3"><p className="font-semibold text-deep">{item.asset_name}</p><p className="mt-1 text-xs text-forest/60"><bdi dir="ltr">{item.nota_id}</bdi>{item.expires_at ? <> · {t('authorizationExpires')}: <bdi dir="ltr">{new Date(item.expires_at).toLocaleDateString()}</bdi></> : ''}</p></li>)}</ul> : <p className="mt-2 text-sm text-forest/60">{t('noAuthorizedAssets')}</p>}
                   {authorizedAssets.length > 0 && <form onSubmit={submitServiceRecord} className="mt-6 space-y-3 border-t border-deep/10 pt-5">
                     <h3 className="font-semibold text-deep">{t('newServiceRecord')}</h3>
-                    <label className="block text-sm font-semibold">{t('selectAsset')}<select name="asset_id" required className={field+' mt-1.5'}>{authorizedAssets.map(item => <option key={item.asset_id} value={item.asset_id}>{item.asset_name} — {item.nota_id}</option>)}</select></label>
+                    <label className="block text-sm font-semibold">{t('selectAsset')}<select name="asset_id" required value={selectedAssetId} onChange={e => setSelectedAssetId(e.target.value)} className={field+' mt-1.5'}>{authorizedAssets.map(item => <option key={item.asset_id} value={item.asset_id}>{item.asset_name} — {item.nota_id}</option>)}</select></label>
                     <Field name="service_type" label="serviceType" required maxLength={100}/>
                     <Field name="service_date" label="serviceDate" type="date" required/>
                     <label className="block text-sm font-semibold">{t('serviceDescription')}<textarea name="service_description" required minLength={10} maxLength={3000} className={field+' mt-1.5 min-h-28 py-3'}/></label>
                     <label className="block text-sm font-semibold">{t('publicServiceSummary')}<textarea name="public_summary" maxLength={800} className={field+' mt-1.5 min-h-20 py-3'}/></label>
                     <Field name="reference_code" label="serviceReference"/>
-                    <label className="flex items-start gap-3 rounded-xl bg-cream p-3 text-sm"><input name="is_public" type="checkbox" className="mt-1 size-4 accent-deep"/><span>{t('publishServiceRecord')}</span></label>
+                    {authorizedAssets.find(item => item.asset_id === selectedAssetId)?.scopes?.includes('service_record_public_summary')
+                      ? <label className="flex items-start gap-3 rounded-xl bg-cream p-3 text-sm"><input name="is_public" type="checkbox" className="mt-1 size-4 accent-deep"/><span>{t('publishServiceRecord')}</span></label>
+                      : <p className="rounded-xl bg-cream p-3 text-xs leading-5 text-forest/60">{t('publicSummaryConsentRequired')}</p>}
                     <p className="text-xs leading-5 text-forest/60">{t('serviceAttributionNotice')}</p>
                     {recordDone && <Notice>{t('serviceRecordCreated')}</Notice>}
                     <Button type="submit" disabled={busy}>{busy ? t('saving') : t('createServiceRecord')}</Button>
