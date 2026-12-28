@@ -4,7 +4,7 @@ import type { Key } from '../i18n/en.ts'
 import { api } from '../lib/api.ts'
 import { ApiError } from '../lib/supabase.ts'
 import { navigate } from '../lib/router.tsx'
-import { Button, Field, Select, field, Notice } from '../components/ui.tsx'
+import { Button, Field, FileField, Select, field, Notice } from '../components/ui.tsx'
 import { Workspace } from '../components/Workspace.tsx'
 
 type Provider = { id: string; status: string; display_name: string; kind: string }
@@ -200,10 +200,7 @@ export function ProviderCenter() {
                   <Field name="contact_email" type="email" label="providerContactEmail" required defaultValue={application?.contact_email ?? ''}/>
                   <Field name="contact_phone" label="providerContactPhone" defaultValue={application?.contact_phone ?? ''}/>
                   <Field name="service_region" label="providerRegion" required defaultValue={application?.service_region ?? ''}/>
-                  <label className="block text-sm font-semibold">{t('providerEvidence')}
-                    <input name="evidence" type="file" accept=".pdf,image/jpeg,image/png,image/webp" className={field+' mt-1.5 py-2'}/>
-                    <span className="mt-1 block text-xs font-normal text-forest/60">{t('providerEvidenceHint')}</span>
-                  </label>
+                  <FileField name="evidence" label="providerEvidence" accept=".pdf,image/jpeg,image/png,image/webp" hint="providerEvidenceHint" />
                   <p className="text-xs leading-5 text-forest/60">{t('providerReviewDisclaimer')}</p>
                   <Button type="submit" disabled={busy}>{busy ? t('saving') : t('submitProviderApplication')}</Button>
                 </form>

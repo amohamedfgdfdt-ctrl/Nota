@@ -253,7 +253,7 @@ export function AssetNew() {
               <Field name="brand" label="assetBrand" error={fieldErrors.brand} maxLength={100} />
               <Field name="model" label="assetModel" error={fieldErrors.model} maxLength={100} />
               <Field name="serial_number" label="assetSerial" hint={selectedCategory === 'vehicles' ? 'serialHintVehicle' : ['electronics','appliances'].includes(selectedCategory) ? 'serialHintProduct' : ['industrial_equipment','machinery'].includes(selectedCategory) ? 'serialHintEquipment' : 'serialHintGeneral'} error={fieldErrors.serial_number} maxLength={120} />
-              <Field name="purchase_date" label="purchaseDate" type="text" dir="ltr" data-date-format="dmy" inputMode="numeric" placeholder="DD/MM/YYYY" maxLength={10} defaultValue="" error={fieldErrors.purchase_date} />
+              <Field name="purchase_date" label="purchaseDate" type="text" dir="ltr" data-date-format="dmy" inputMode="numeric" placeholder="DD/MM/YYYY" maxLength={10} style={{ direction: "ltr", textAlign: "left", unicodeBidi: "isolate", fontVariantNumeric: "tabular-nums" }} defaultValue="" error={fieldErrors.purchase_date} />
               <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">{t('assetDescription')}</span><textarea name="description" className={`${field} min-h-28 py-3`} maxLength={2000} /></label>
               <div className="sm:col-span-2"><FileField name="images" label="uploadImages" accept="image/jpeg,image/png,image/webp" multiple hint="uploadHint" /></div>
               <div className="sm:col-span-2"><FileField name="documents" label="uploadDocuments" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hint="privateDocumentsHint" /></div>
@@ -435,7 +435,7 @@ export function AssetDetail({ id }: { id: string }) {
               <Field name="brand" label="assetBrand" defaultValue={asset.brand ?? ''} maxLength={100} />
               <Field name="model" label="assetModel" defaultValue={asset.model ?? ''} maxLength={100} />
               <Field name="serial_number" label="assetSerial" defaultValue={asset.serial_number ?? ''} maxLength={120} />
-              <Field name="purchase_date" label="purchaseDate" type="text" dir="ltr" inputMode="numeric" placeholder="DD/MM/YYYY" maxLength={10} defaultValue={displayDate(asset.purchase_date)} />
+              <Field name="purchase_date" label="purchaseDate" type="text" dir="ltr" data-date-format="dmy" inputMode="numeric" placeholder="DD/MM/YYYY" maxLength={10} style={{ direction: "ltr", textAlign: "left", unicodeBidi: "isolate", fontVariantNumeric: "tabular-nums" }} defaultValue={displayDate(asset.purchase_date)} />
               <label className="sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">{t('assetDescription')}</span><textarea name="description" defaultValue={asset.description ?? ''} maxLength={2000} className={`${field} min-h-24 py-3`} /></label>
               <div className="sm:col-span-2"><Button type="submit" disabled={busy}>{busy ? t('saving') : t('save')}</Button></div>
             </form> : <div className="rounded-xl bg-cream p-4 text-sm text-forest/60">{t('readOnlyAccess')}</div>}
