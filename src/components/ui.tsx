@@ -6,7 +6,7 @@ import { Logo } from './Logo.tsx'
 
 export const primary = 'inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald px-6 font-semibold text-forest hover:bg-champagne disabled:opacity-60'
 export const secondary = 'inline-flex min-h-12 items-center justify-center rounded-lg border border-deep px-6 font-semibold text-deep hover:bg-deep hover:text-cream'
-export const field = 'min-h-12 w-full rounded-lg border border-deep/30 bg-white px-3 text-base'
+export const field = 'nota-field min-h-12 w-full rounded-xl border border-deep/20 bg-white px-4 text-base shadow-sm transition-colors hover:border-deep/40 focus:border-emerald focus:ring-2 focus:ring-emerald/20'
 
 export function Button(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button {...props} className={`${primary} ${props.className ?? ''}`} />
