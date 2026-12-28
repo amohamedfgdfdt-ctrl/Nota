@@ -11,7 +11,6 @@ import { AssetDetail, AssetNew, Assets, PublicPassport } from './pages/Assets.ts
 import { Dashboard } from './pages/Dashboard.tsx'
 import { ProviderCenter } from './pages/ProviderCenter.tsx'
 import { ProviderReview } from './pages/ProviderReview.tsx'
-import { AdminBilling } from './pages/AdminBilling.tsx'
 import { Narrow, primary } from './components/ui.tsx'
 
 // Read the recovery token once, then remove it from the address bar and history.
@@ -38,7 +37,6 @@ function App() {
   if (path === '/dashboard') return <Dashboard />
   if (path === '/provider') return <ProviderCenter />
   if (path === '/admin/providers') return <ProviderReview />
-  if (path === '/admin/billing') return <AdminBilling />
   if (path === '/assets') return <Assets />
   if (path === '/assets/new') return <AssetNew />
   if (path.startsWith('/assets/')) return <AssetDetail id={decodeURIComponent(path.slice('/assets/'.length))} />
