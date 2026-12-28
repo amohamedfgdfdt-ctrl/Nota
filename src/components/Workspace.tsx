@@ -30,8 +30,8 @@ export function Workspace({ title, subtitle, children, actions }: {
     return () => { alive = false }
   }, [])
 
-  const links = isAdmin ? [...navigation, { to: '/admin/providers', key: 'providerReviewTitle' as const }] : navigation
-  const navLink = (to: string, key: typeof navigation[number]['key'] | 'providerReviewTitle') => {
+  const links = isAdmin ? [...navigation, { to: '/admin/providers', key: 'providerReviewNav' as const }] : navigation
+  const navLink = (to: string, key: typeof navigation[number]['key'] | 'providerReviewNav') => {
     const active = path === to || (to !== '/dashboard' && path.startsWith(to + '/'))
     return (
       <Link key={to} to={to} aria-current={active ? 'page' : undefined}
