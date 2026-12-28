@@ -17,6 +17,8 @@ type AssetRow = {
   asset_categories: { key: string; name_en: string; name_ar: string } | { key: string; name_en: string; name_ar: string }[]
 }
 type CreatedAsset = { asset_id: string; nota_id: string; qr_token: string }
+type ProviderOption = { provider_id: string; display_name: string; kind: string }
+type ProviderAuthorization = { id: string; provider_id: string; expires_at: string | null; revoked_at: string | null }
 type Passport = {
   nota_id: string; name: string; category: Category; brand: string | null; model: string | null
   description: string | null; registered_at: string; status: string; ownership_status: string
@@ -260,6 +262,9 @@ export function AssetDetail({ id }: { id: string }) {
   const [notice, setNotice] = useState<Key | null>(null)
   const [fileBusy, setFileBusy] = useState(false)
   const [canManage, setCanManage] = useState(false)
+  const [providerOptions, setProviderOptions] = useState<ProviderOption[]>([])
+  const [providerAuthorizations, setProviderAuthorizations] = useState<ProviderAuthorization[]>([])
+  const [selectedProvider, setSelectedProvider] = useState('')
 
   const load = useCallback(async () => {
     setLoading(true); setError(null)
@@ -278,7 +283,16 @@ export function AssetDetail({ id }: { id: string }) {
       setAsset(assets[0] as AssetRow & { serial_number?: string; description?: string | null; purchase_date?: string | null })
       const currentOwner = owners[0]
       const orgManager = currentOwner?.organization_id && memberships.some((m: any) => m.organization_id === currentOwner.organization_id && (m.role === 'owner' || m.role === 'admin'))
-      setCanManage(currentOwner?.owner_user_id === currentSession.user_id || Boolean(orgManager))
+      const mayManage = currentOwner?.owner_user_id === currentSession.user_id || Boolean(orgManager)
+      setCanManage(mayManage)
+      if (mayManage) {
+        const [providerRows, authorizationRows] = await Promise.all([
+          api.rpc('list_verified_providers') as Promise<ProviderOption[]>,
+          api.rest(`provider_asset_authorizations?asset_id=eq.${encodeURIComponent(id)}&select=id,provider_id,expires_at,revoked_at&order=granted_at.desc`),
+        ])
+        setProviderOptions(providerRows)
+        setProviderAuthorizations(authorizationRows as ProviderAuthorization[])
+      }
       setEvents(timeline)
       const withLinks = await Promise.all(attachments.map(async (item: any) => ({
         id: item.id, file_name: item.file_name, kind: item.kind,
@@ -301,8 +315,25 @@ export function AssetDetail({ id }: { id: string }) {
     setBusy(true); setError(null); setNotice(null)
     try {
       const token = await api.rpc('rotate_asset_qr', { p_asset_id: id }) as string
-      setQr({ url: `${location.origin}/p/${encodeURIComponent(token)}`, image: '' })
+      setQr({ url: absoluteHref(`/p/${encodeURIComponent(token)}`), image: '' })
       setNotice('qrRotateDone')
+    } catch (x) { setError(x instanceof ApiError ? x.key : 'errGeneric') }
+    finally { setBusy(false) }
+  }
+  async function grantProviderAccess() {
+    if (!selectedProvider) return
+    setBusy(true); setError(null)
+    try {
+      await api.rpc('grant_provider_asset_access', { p_asset_id: id, p_provider_id: selectedProvider, p_expires_at: null })
+      setNotice('providerAccessGranted'); await load()
+    } catch (x) { setError(x instanceof ApiError ? x.key : 'errGeneric') }
+    finally { setBusy(false) }
+  }
+  async function revokeProviderAccess(authorizationId: string) {
+    setBusy(true); setError(null)
+    try {
+      await api.rpc('revoke_provider_asset_access', { p_authorization_id: authorizationId })
+      setNotice('providerAccessRevoked'); await load()
     } catch (x) { setError(x instanceof ApiError ? x.key : 'errGeneric') }
     finally { setBusy(false) }
   }
@@ -371,6 +402,26 @@ export function AssetDetail({ id }: { id: string }) {
           </section>
           <aside className="space-y-5">
             <div className="rounded-2xl border border-deep/10 bg-white p-5"><h3 className="font-semibold text-deep">{t('qrCode')}</h3><p className="mt-2 text-sm leading-6 text-forest/60">{t('qrRotateHint')}</p>{qr?.image && <div className="mx-auto mt-4 max-w-52 rounded-xl border border-deep/10 p-2"><img src={qr.image} alt={t('qrCode')} className="w-full" /></div>}{canManage && <button type="button" disabled={busy || asset.status !== 'active'} onClick={() => void rotateQr()} className={`${primary} mt-4 w-full`}>{busy ? t('saving') : t('qrRotate')}</button>}{qr?.image && <a href={qr.image} download={`${asset.nota_id}-qr.png`} className={`${secondary} mt-2 w-full`}>{t('downloadQr')}</a>}{qr?.url && <button type="button" className={`${secondary} mt-2 w-full`} onClick={() => void navigator.clipboard?.writeText(qr.url)}>{t('copyLink')}</button>}</div>
+                        {canManage && <div className="rounded-2xl border border-deep/10 bg-white p-5">
+              <h3 className="font-semibold text-deep">{t('providerAssetAccess')}</h3>
+              <p className="mt-2 text-sm leading-6 text-forest/60">{t('providerAssetAccessHint')}</p>
+              {providerOptions.length ? <div className="mt-4 flex flex-col gap-2">
+                <select className={field} value={selectedProvider} onChange={e => setSelectedProvider(e.target.value)} aria-label={t('selectVerifiedProvider')}>
+                  <option value="">{t('selectVerifiedProvider')}</option>
+                  {providerOptions.map(p => <option key={p.provider_id} value={p.provider_id}>{p.display_name} · {t(p.kind as Key)}</option>)}
+                </select>
+                <Button type="button" disabled={busy || !selectedProvider} onClick={() => void grantProviderAccess()}>{t('grantProviderAccess')}</Button>
+              </div> : <p className="mt-3 text-sm text-forest/60">{t('noVerifiedProviders')}</p>}
+              {providerAuthorizations.filter(a => !a.revoked_at).length > 0 && <ul className="mt-4 divide-y divide-deep/10">
+                {providerAuthorizations.filter(a => !a.revoked_at).map(a => {
+                  const provider = providerOptions.find(p => p.provider_id === a.provider_id)
+                  return <li key={a.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                    <span className="min-w-0"><b className="block truncate">{provider?.display_name ?? t('verifiedProvider')}</b><span className="text-xs text-forest/55">{t('activeAuthorization')}</span></span>
+                    <button type="button" disabled={busy} onClick={() => void revokeProviderAccess(a.id)} className="shrink-0 font-semibold text-danger underline">{t('revokeAccess')}</button>
+                  </li>
+                })}
+              </ul>}
+            </div>}
             <div className="rounded-2xl border border-deep/10 bg-white p-5"><h3 className="font-semibold text-deep">{t('updated')}</h3><ol className="mt-4 space-y-3">{events.map((event) => <li key={event.id} className="border-s-2 border-emerald ps-3"><p className="text-sm font-medium text-forest">{event.event_type === 'asset_registered' ? t('assetCreated') : event.event_type === 'asset_archived' ? t('archived') : event.event_type === 'qr_rotated' ? t('qrRotateDone') : t('assetUpdated')}</p><time className="text-xs text-forest/50">{date(event.created_at)}</time></li>)}</ol></div>
           </aside>
         </div>
