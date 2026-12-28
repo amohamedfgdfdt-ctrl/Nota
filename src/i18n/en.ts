@@ -95,7 +95,7 @@ export const en = {
   qrRotate: 'Generate new QR', qrRotateHint: 'This immediately invalidates the previously issued QR code.', qrRotateDone: 'A new QR code was created.',
   assetNotFound: 'This asset could not be found or you do not have access.', publicAssetNotFound: 'This passport is unavailable or private.',
   ownershipStatus: 'Ownership status', currentOwnership: 'Current ownership is recorded', ownershipUnavailable: 'No current ownership record',
-  serviceHistoryTitle: 'Service history', noPublicServiceHistory: 'No provider service records have been shared publicly yet. This feature is planned for a later phase.',
+  serviceHistoryTitle: 'Service history', noPublicServiceHistory: 'No public provider service records have been shared for this asset yet.', verifiedProvider: 'Verified provider',
   publicPassportTitle: 'Digital asset passport', publicRecordNotice: 'Public information supplied by the owner. NOTA is not a government ownership registry.',
   ownerPrivate: 'Owner details are private',
   privateDocumentsHint: 'Supporting documents stay private, including photos or scans selected in this field.',
