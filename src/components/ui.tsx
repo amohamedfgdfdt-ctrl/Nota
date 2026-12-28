@@ -1,4 +1,4 @@
-import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Children, isValidElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useI18n } from '../i18n/index.tsx'
 import type { Key } from '../i18n/en.ts'
 import { Link } from '../lib/router.tsx'
@@ -49,4 +49,72 @@ export function Narrow({ title, children }: { title: Key; children: ReactNode })
       </main>
     </>
   )
+}
+
+type SelectProps = {
+  value?: string
+  defaultValue?: string
+  onChange?: (event: { target: { value: string } }) => void
+  children: ReactNode
+  className?: string
+  name?: string
+  required?: boolean
+  disabled?: boolean
+  'aria-label'?: string
+}
+export function Select({ value, defaultValue, onChange, children, className = field, name, required, disabled, 'aria-label': ariaLabel }: SelectProps) {
+  const id = useId()
+  const root = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(0)
+  const options = Children.toArray(children).filter(isValidElement).map((child: any) => ({
+    value: String(child.props.value ?? child.props.children ?? ''),
+    label: child.props.children,
+    disabled: Boolean(child.props.disabled),
+  }))
+  const selected = value ?? defaultValue ?? ''
+  const selectedIndex = Math.max(0, options.findIndex(option => option.value === selected))
+  useEffect(() => {
+    if (!open) return
+    const close = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false) }
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', key)
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', key) }
+  }, [open])
+  const choose = (index: number) => {
+    const option = options[index]
+    if (!option || option.disabled) return
+    onChange?.({ target: { value: option.value } })
+    setOpen(false)
+  }
+  const move = (direction: number) => {
+    let next = active
+    for (let i = 0; i < options.length; i++) {
+      next = (next + direction + options.length) % options.length
+      if (!options[next]?.disabled) { setActive(next); break }
+    }
+  }
+  return <div ref={root} className="relative w-full">
+    {name && <input type="hidden" name={name} value={selected} />}
+    <button id={id} type="button" disabled={disabled} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open}
+      aria-required={required} className={className + ' flex w-full items-center justify-between gap-3 text-start'}
+      onClick={() => { setActive(selectedIndex); setOpen(v => !v) }}
+      onKeyDown={event => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); if (!open) setOpen(true); move(event.key === 'ArrowDown' ? 1 : -1) }
+        else if (event.key === 'Home') { event.preventDefault(); setActive(0); setOpen(true) }
+        else if (event.key === 'End') { event.preventDefault(); setActive(options.length - 1); setOpen(true) }
+        else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (open) choose(active); else setOpen(true) }
+        else if (event.key === 'Escape') setOpen(false)
+      }}>
+      <span className="min-w-0 truncate">{options[selectedIndex]?.label ?? '—'}</span>
+      <svg aria-hidden="true" viewBox="0 0 20 20" className={'size-4 shrink-0 transition-transform ' + (open ? 'rotate-180' : '')} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m5 7 5 5 5-5"/></svg>
+    </button>
+    {open && <ul role="listbox" aria-labelledby={id} className="absolute inset-x-0 top-[calc(100%+.35rem)] z-50 max-h-60 overflow-y-auto rounded-xl border border-deep/15 bg-white p-1 shadow-xl">
+      {options.map((option, index) => <li key={option.value} role="option" aria-selected={selected === option.value} aria-disabled={option.disabled}>
+        <button type="button" disabled={option.disabled} className={'min-h-11 w-full rounded-lg px-3 text-start text-sm hover:bg-cream focus:bg-cream focus:outline-none ' + (selected === option.value ? 'bg-emerald/15 font-semibold text-deep' : 'text-forest')}
+          onMouseEnter={() => setActive(index)} onClick={() => choose(index)}>{option.label}</button>
+      </li>)}
+    </ul>}
+  </div>
 }
