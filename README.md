@@ -47,3 +47,14 @@ Not implemented yet: provider verification workflow, provider-authored service h
 - Asset ownership is stored separately from the immutable asset identity. A private QR resolves only for a signed-in current owner or organization member; it does not reveal an internal ID to anonymous visitors or transfer ownership.
 - The existing custom Supabase REST/Auth client persists sessions in localStorage. This remains a pre-production security concern; assess XSS exposure and replace it with the official Supabase SDK/session strategy before launch.
 - A real Supabase project, email flows, storage policy behavior, physical Android device, backup/restore, monitoring, rate limiting, and production security have not been verified as part of this artifact build.
+
+
+## Production authentication configuration
+
+For the GitHub Pages deployment, set the Supabase Auth Site URL to:
+
+`https://amohamedfgdfdt-ctrl.github.io/Nota/`
+
+Add the same URL and the application's hash-route callback URLs to the Auth redirect allow list. The app now builds email confirmation and QR passport links against this canonical production URL instead of the browser's current localhost origin.
+
+The default Supabase Auth email sender is not branded as NOTA. A branded sender requires configuring a custom SMTP provider and verifying the sender domain; do not put SMTP credentials in the repository or frontend.
