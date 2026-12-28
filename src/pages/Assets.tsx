@@ -5,7 +5,7 @@ import type { Key } from '../i18n/en.ts'
 import { api } from '../lib/api.ts'
 import { ApiError } from '../lib/supabase.ts'
 import { assetSchema, check, type Errors } from '../lib/validation.ts'
-import { Link, navigate } from '../lib/router.tsx'
+import { absoluteHref, Link, navigate } from '../lib/router.tsx'
 import { Button, Field, field, Notice, primary, secondary } from '../components/ui.tsx'
 import { Workspace } from '../components/Workspace.tsx'
 
@@ -166,7 +166,7 @@ export function AssetNew() {
 
   useEffect(() => {
     if (!created) { setQrImage(''); return }
-    const url = `${location.origin}/p/${encodeURIComponent(created.qr_token)}`
+    const url = absoluteHref(`/p/${encodeURIComponent(created.qr_token)}`)
     void QRCode.toDataURL(url, { width: 320, margin: 2, color: { dark: '#101C18', light: '#FFFFFF' }, errorCorrectionLevel: 'M' })
       .then(setQrImage).catch(() => setError('errGeneric'))
   }, [created])
