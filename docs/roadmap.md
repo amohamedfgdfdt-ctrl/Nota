@@ -19,6 +19,8 @@ The SQL, build, and browser tests still need to be run in an environment with de
 
 ## Phase 3 — Provider verification and service history
 
+Status: implementation in progress on `feature/phase-3-provider-network`; migration and UI are under review and are not yet deployed.
+
 - Provider application and evidence collection.
 - NOTA-admin review and provider status transitions on trusted server-side paths.
 - Provider authorization/consent to access a specific asset.
