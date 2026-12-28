@@ -42,7 +42,21 @@ export function Landing() {
       <main>
         <section className={`${wrap} grid items-center gap-10 pb-14 pt-8 lg:grid-cols-[.9fr_1.1fr] lg:pb-16 lg:pt-12`}>
           <div>
-            <p className="mb-4 inline-flex rounded-full border border-emerald/30 bg-white px-3 py-1 text-xs font-semibold text-deep">{t('sampleTitle')}</p>
+            <div className="mb-4 flex flex-wrap items-start gap-3">
+              <p className="inline-flex rounded-full border border-emerald/30 bg-white px-3 py-1 text-xs font-semibold text-deep">{t('sampleTitle')}</p>
+              <details className="relative">
+                <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-full border border-deep/15 bg-white px-3 py-1 text-xs font-semibold text-deep transition-colors hover:border-emerald/50 hover:bg-emerald/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald">
+                  <span>{t('assetExamples')}</span>
+                  <span aria-hidden="true" className="text-sm leading-none transition-transform [&_details[open]_&]:rotate-180">⌄</span>
+                </summary>
+                <div className="absolute start-0 top-full z-20 mt-2 w-64 rounded-xl border border-deep/10 bg-white p-3 shadow-xl shadow-deep/10">
+                  <p className="mb-2 text-xs leading-5 text-forest/60">{t('assetExamplesHint')}</p>
+                  <ul className="grid grid-cols-2 gap-2 text-xs font-medium text-deep">
+                    {t('assetExamplesList').split('|').map((example) => <li key={example} className="rounded-lg bg-cream/70 px-2.5 py-2">{example}</li>)}
+                  </ul>
+                </div>
+              </details>
+            </div>
             <h1 className="text-5xl font-semibold leading-[1.05] tracking-tight text-deep sm:text-6xl">{t('tagline')}</h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed">{t('heroLead')}</p>
             <div className="mt-7 flex flex-wrap gap-3"><Link to={signedIn ? '/assets' : '/signup'} className={primary}>{t('start')}</Link><button type="button" onClick={() => jump('how')} className={secondary}>{t('explore')}</button></div>
