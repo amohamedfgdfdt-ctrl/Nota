@@ -5,7 +5,7 @@ import { api } from '../lib/api.ts'
 import { ApiError } from '../lib/supabase.ts'
 import { profileSchema } from '../lib/validation.ts'
 import { Link, navigate } from '../lib/router.tsx'
-import { Button, Field, field, Notice, secondary } from '../components/ui.tsx'
+import { Button, Field, Select, field, Notice, secondary } from '../components/ui.tsx'
 import { Workspace } from '../components/Workspace.tsx'
 import { useForm } from './Auth.tsx'
 
@@ -77,9 +77,9 @@ export function Account() {
         <Button type="submit" disabled={f.busy}>{t('save')}</Button>
       </form>
       <label className="mt-8 block text-sm font-semibold">{t('interfaceLanguage')}
-        <select className={`${field} mt-1.5 font-normal`} value={locale} onChange={(e) => changeLanguage(e.target.value as Locale)}>
+        <Select className={`${field} mt-1.5 font-normal`} value={locale} onChange={(e) => changeLanguage(e.target.value as Locale)}>
           <option value="en">English</option><option value="ar">العربية</option>
-        </select>
+        </Select>
       </label>
       <button type="button" className={`${secondary} mt-8`} onClick={logout}>{t('logout')}</button>
     </Workspace>
