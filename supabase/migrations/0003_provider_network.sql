@@ -287,6 +287,20 @@ begin
   return result;
 end $$;
 
+
+create function public.list_my_authorized_assets()
+returns table(authorization_id uuid,asset_id uuid,nota_id text,asset_name text,expires_at timestamptz)
+language sql stable security definer set search_path = '' as $
+  select a.id, a.asset_id, x.nota_id, x.name, a.expires_at
+  from public.provider_asset_authorizations a
+  join public.providers p on p.id=a.provider_id
+  join public.assets x on x.id=a.asset_id
+  where p.owner_user_id=auth.uid() and p.status='verified'
+    and a.revoked_at is null and (a.expires_at is null or a.expires_at>now())
+    and x.status='active'
+  order by a.granted_at desc
+$;
+
 -- RPC access: explicit authenticated-only execution; no client direct writes.
 
 create function public.add_provider_application_evidence(
@@ -319,14 +333,14 @@ revoke all on function public.submit_provider_application(text,text,text[],text,
   public.revoke_provider_asset_access(uuid),
   public.create_provider_service_record(uuid,text,date,text,text,text,boolean),
   public.amend_provider_service_record(uuid,text,jsonb),
-  public.add_provider_application_evidence(text,text,text,bigint), public.list_verified_providers() from public, anon;
+  public.add_provider_application_evidence(text,text,text,bigint), public.list_verified_providers(), public.list_my_authorized_assets() from public, anon;
 grant execute on function public.submit_provider_application(text,text,text[],text,text,text),
   public.review_provider_application(uuid,text,text),
   public.grant_provider_asset_access(uuid,uuid,timestamptz),
   public.revoke_provider_asset_access(uuid),
   public.create_provider_service_record(uuid,text,date,text,text,text,boolean),
   public.amend_provider_service_record(uuid,text,jsonb),
-  public.add_provider_application_evidence(text,text,text,bigint), public.list_verified_providers() to authenticated;
+  public.add_provider_application_evidence(text,text,text,bigint), public.list_verified_providers(), public.list_my_authorized_assets() to authenticated;
 
 revoke all on function public.get_public_asset_passport(text) from public;
 grant execute on function public.get_public_asset_passport(text) to anon, authenticated;
