@@ -27,6 +27,8 @@ Status: implementation in progress on `feature/phase-3-provider-network`. The mi
 - Public passport output excludes contact details, evidence paths, private descriptions, internal IDs, and private notes.
 - Verification identifies the record source and provider status at creation; it is not a guarantee of repair quality or diagnostic accuracy.
 
+The first platform administrator is provisioned out-of-band by the project owner. See [admin bootstrap](admin-bootstrap.md); public sign-up cannot grant admin privileges.
+
 ## Remaining before production
 
 1. Review the SQL migration and keep the disposable PostgreSQL CI suite green; this branch now exercises application, evidence, approval, consent, revocation, append-only history, and public-summary visibility.
