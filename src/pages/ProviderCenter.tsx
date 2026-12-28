@@ -107,7 +107,7 @@ export function ProviderCenter() {
         p_reference_code: String(data.get('reference_code') ?? '') || null,
         p_is_public: data.get('is_public') === 'on',
       })
-      setRecordDone(true); form.reset()
+      setRecordDone(true); form.reset(); await load()
     } catch (cause) { setError(cause instanceof ApiError ? cause.key : 'errGeneric') }
     finally { setBusy(false) }
   }
