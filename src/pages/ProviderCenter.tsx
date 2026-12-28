@@ -108,7 +108,7 @@ export function ProviderCenter() {
     try {
       await api.rest('provider_plan_requests', {
         method: 'POST',
-        body: { provider_id: provider.id, plan_id: plan.id, requested_by: userId, billing_interval: plan.billing_interval === 'yearly' ? 'yearly' : 'monthly', requested_price: plan.price_amount, currency: plan.currency },
+        body: { provider_id: provider.id, plan_id: plan.id, requested_by: userId, billing_interval: plan.billing_interval === 'yearly' || plan.billing_interval === 'custom' ? plan.billing_interval : 'monthly', requested_price: plan.price_amount, currency: plan.currency },
       })
       setPlanRequestDone(true)
       await load()
