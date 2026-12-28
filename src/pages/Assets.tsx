@@ -6,7 +6,7 @@ import { api } from '../lib/api.ts'
 import { ApiError } from '../lib/supabase.ts'
 import { assetSchema, check, type Errors } from '../lib/validation.ts'
 import { absoluteHref, Link, navigate } from '../lib/router.tsx'
-import { Button, Field, field, Notice, primary, secondary } from '../components/ui.tsx'
+import { Button, Field, Select, field, Notice, primary, secondary } from '../components/ui.tsx'
 import { Workspace } from '../components/Workspace.tsx'
 
 type Category = { key: string; name_en: string; name_ar: string }
@@ -100,10 +100,10 @@ export function Assets() {
       actions={<Link to="/assets/new" className={primary}>{t('addAsset')}</Link>}>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row">
         <input className={`${field} min-w-0 flex-1`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('searchAssets')} aria-label={t('searchAssets')} />
-        <select className={`${field} sm:w-56`} value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t('assetCategory')}>
+        <Select className={`${field} sm:w-56`} value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t('assetCategory')}>
           <option value="all">{t('filterAll')}</option>
           {categories.map((c) => <option key={c.key} value={c.key}>{locale === 'ar' ? c.name_ar : c.name_en}</option>)}
-        </select>
+        </Select>
       </div>
       {error && <div className="mb-4"><ErrorNotice error={error} /></div>}
       {loading ? <div className="rounded-2xl border border-deep/10 bg-white p-8 text-center text-forest/60" role="status">{t('loading')}</div>
@@ -228,8 +228,8 @@ export function AssetNew() {
           {error && <div className="mb-5"><ErrorNotice error={error} /></div>}
           {loading ? <p role="status">{t('loading')}</p> : (
             <div className="grid gap-5 sm:grid-cols-2">
-              {organisations.length > 0 && <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">{t('assetOwnership')}</span><select className={field} value={organisationId} onChange={(e) => setOrganisationId(e.target.value)}><option value="personal">{t('personalOwnership')}</option>{organisations.map((org) => { const info = Array.isArray(org.organizations) ? org.organizations[0] : org.organizations; return <option key={org.organization_id} value={org.organization_id}>{info?.name ?? t('organisationOwnership')}</option> })}</select></label>}
-              <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">{t('assetCategory')}</span><select name="category_key" className={field} required value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}><option value="" disabled>—</option>{categories.map((c) => <option key={c.key} value={c.key}>{categoryLabel(c)}</option>)}</select>{fieldErrors.category_key && <span className="mt-1 block text-sm text-danger">{t(fieldErrors.category_key)}</span>}</label>
+              {organisations.length > 0 && <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">{t('assetOwnership')}</span><Select className={field} value={organisationId} onChange={(e) => setOrganisationId(e.target.value)}><option value="personal">{t('personalOwnership')}</option>{organisations.map((org) => { const info = Array.isArray(org.organizations) ? org.organizations[0] : org.organizations; return <option key={org.organization_id} value={org.organization_id}>{info?.name ?? t('organisationOwnership')}</option> })}</Select></label>}
+              <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">{t('assetCategory')}</span><Select name="category_key" className={field} required value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}><option value="" disabled>—</option>{categories.map((c) => <option key={c.key} value={c.key}>{categoryLabel(c)}</option>)}</Select>{fieldErrors.category_key && <span className="mt-1 block text-sm text-danger">{t(fieldErrors.category_key)}</span>}</label>
               <Field name="name" label="assetName" error={fieldErrors.name} maxLength={120} />
               <Field name="brand" label="assetBrand" error={fieldErrors.brand} maxLength={100} />
               <Field name="model" label="assetModel" error={fieldErrors.model} maxLength={100} />
@@ -427,10 +427,10 @@ export function AssetDetail({ id }: { id: string }) {
               <h3 className="font-semibold text-deep">{t('providerAssetAccess')}</h3>
               <p className="mt-2 text-sm leading-6 text-forest/60">{t('providerAssetAccessHint')}</p>
               {providerOptions.length ? <div className="mt-4 flex flex-col gap-2">
-                <select className={field} value={selectedProvider} onChange={e => setSelectedProvider(e.target.value)} aria-label={t('selectVerifiedProvider')}>
+                <Select className={field} value={selectedProvider} onChange={e => setSelectedProvider(e.target.value)} aria-label={t('selectVerifiedProvider')}>
                   <option value="">{t('selectVerifiedProvider')}</option>
                   {providerOptions.map(p => <option key={p.provider_id} value={p.provider_id}>{p.display_name} · {t(p.kind as Key)}</option>)}
-                </select>
+                </Select>
                 <label className="block text-sm font-semibold">{t('optionalExpiry')}<input type="datetime-local" lang="en-GB" dir="ltr" className={field+' mt-1.5'} value={providerExpiry} onChange={e => setProviderExpiry(e.target.value)}/></label>
                 <label className="flex items-start gap-3 rounded-xl bg-cream p-3 text-sm">
                   <input type="checkbox" checked={allowPublicSummary} onChange={e => setAllowPublicSummary(e.target.checked)} className="mt-1 size-4 accent-deep"/>
