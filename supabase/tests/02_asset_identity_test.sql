@@ -15,7 +15,12 @@ select public.register_asset('vehicles', 'Public passport asset', p_brand => 'De
 select (:'public_registration'::jsonb ->> 'asset_id') as public_asset_id \gset
 select (:'public_registration'::jsonb ->> 'qr_token') as public_token \gset
 select nota_id as public_nota_id from public.assets where id = :'public_asset_id'::uuid \gset
-\nreset role;\nselect encode(extensions.digest(convert_to(:'private_token','UTF8'),'sha256'),'hex') as private_token_hash \\gset\nset role authenticated;\nset request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';\n
+
+reset role;
+select encode(extensions.digest(convert_to(:'private_token','UTF8'),'sha256'),'hex') as private_token_hash \gset
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+
 -- Diagnose the exact Storage RLS predicates before attempting the write.
 select public.ok(auth.uid() = '00000000-0000-0000-0000-00000000000e'::uuid, 'storage test has authenticated owner claim');
 select public.ok((storage.foldername(:'private_nota_id' || '/manual.pdf'))[1] = :'private_nota_id', 'storage foldername returns the expected NOTA folder');
