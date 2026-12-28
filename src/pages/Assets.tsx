@@ -6,7 +6,7 @@ import { api } from '../lib/api.ts'
 import { ApiError } from '../lib/supabase.ts'
 import { assetSchema, check, type Errors } from '../lib/validation.ts'
 import { absoluteHref, Link, navigate } from '../lib/router.tsx'
-import { Button, Field, Select, field, Notice, primary, secondary } from '../components/ui.tsx'
+import { Button, Field, LanguageSwitch, Select, field, Notice, primary, secondary } from '../components/ui.tsx'
 import { Workspace } from '../components/Workspace.tsx'
 
 type Category = { key: string; name_en: string; name_ar: string }
@@ -485,7 +485,7 @@ export function PublicPassport({ token }: { token: string }) {
 
   return (
     <div className="min-h-screen bg-cream">
-      <header className="border-b border-deep/10"><div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-4"><Link to="/" aria-label="NOTA home"><strong className="text-xl font-bold tracking-tight text-deep">NOTA</strong></Link><span className="text-xs font-medium text-forest/55">{t('publicPassportTitle')}</span></div></header>
+      <header className="border-b border-deep/10"><div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-5 py-4"><Link to="/" aria-label="NOTA home"><strong className="text-xl font-bold tracking-tight text-deep">NOTA</strong></Link><span className="flex-1 text-center text-xs font-medium text-forest/55">{t('publicPassportTitle')}</span><LanguageSwitch /></div></header>
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         {loading ? <div className="rounded-2xl bg-white p-10 text-center" role="status">{t('loading')}</div> : !passport ? <div className="rounded-2xl border border-deep/10 bg-white p-8 text-center"><h1 className="text-2xl font-semibold text-deep">{t('publicAssetNotFound')}</h1><p className="mt-3 text-sm text-forest/55">{t('passportUnavailable')}</p><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-forest/65">{t('privateQrHelp')}</p><div className="mt-6 flex flex-wrap justify-center gap-3"><Link to="/login" className={primary}>{t('login')}</Link><Link to="/" className={secondary}>{t('home')}</Link></div></div> : (
           <article className="overflow-hidden rounded-3xl border border-deep/10 bg-white shadow-sm">
