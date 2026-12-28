@@ -18,7 +18,7 @@ type AssetRow = {
 }
 type CreatedAsset = { asset_id: string; nota_id: string; qr_token: string }
 type ProviderOption = { provider_id: string; display_name: string; kind: string }
-type ProviderAuthorization = { id: string; provider_id: string; expires_at: string | null; revoked_at: string | null }
+type ProviderAuthorization = { id: string; provider_id: string; expires_at: string | null; revoked_at: string | null; scopes: string[] }
 type Passport = {
   nota_id: string; name: string; category: Category; brand: string | null; model: string | null
   description: string | null; registered_at: string; status: string; ownership_status: string
@@ -266,6 +266,7 @@ export function AssetDetail({ id }: { id: string }) {
   const [providerAuthorizations, setProviderAuthorizations] = useState<ProviderAuthorization[]>([])
   const [selectedProvider, setSelectedProvider] = useState('')
   const [providerExpiry, setProviderExpiry] = useState('')
+  const [allowPublicSummary, setAllowPublicSummary] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true); setError(null)
@@ -289,7 +290,7 @@ export function AssetDetail({ id }: { id: string }) {
       if (mayManage) {
         const [providerRows, authorizationRows] = await Promise.all([
           api.rpc('list_verified_providers') as Promise<ProviderOption[]>,
-          api.rest(`provider_asset_authorizations?asset_id=eq.${encodeURIComponent(id)}&select=id,provider_id,expires_at,revoked_at&order=granted_at.desc`),
+          api.rest(`provider_asset_authorizations?asset_id=eq.${encodeURIComponent(id)}&select=id,provider_id,expires_at,revoked_at,scopes&order=granted_at.desc`),
         ])
         setProviderOptions(providerRows)
         setProviderAuthorizations(authorizationRows as ProviderAuthorization[])
@@ -325,8 +326,14 @@ export function AssetDetail({ id }: { id: string }) {
     if (!selectedProvider) return
     setBusy(true); setError(null)
     try {
-      await api.rpc('grant_provider_asset_access', { p_asset_id: id, p_provider_id: selectedProvider, p_expires_at: providerExpiry ? new Date(providerExpiry).toISOString() : null })
-      setNotice('providerAccessGranted'); await load()
+      await api.rpc('grant_provider_asset_access', {
+        p_asset_id: id, p_provider_id: selectedProvider,
+        p_expires_at: providerExpiry ? new Date(providerExpiry).toISOString() : null,
+        p_scopes: allowPublicSummary
+          ? ['service_record_create','service_record_public_summary']
+          : ['service_record_create'],
+      })
+      setNotice('providerAccessGranted'); setAllowPublicSummary(false); await load()
     } catch (x) { setError(x instanceof ApiError ? x.key : 'errGeneric') }
     finally { setBusy(false) }
   }
@@ -412,13 +419,17 @@ export function AssetDetail({ id }: { id: string }) {
                   {providerOptions.map(p => <option key={p.provider_id} value={p.provider_id}>{p.display_name} · {t(p.kind as Key)}</option>)}
                 </select>
                 <label className="block text-sm font-semibold">{t('optionalExpiry')}<input type="datetime-local" className={field+' mt-1.5'} value={providerExpiry} onChange={e => setProviderExpiry(e.target.value)}/></label>
+                <label className="flex items-start gap-3 rounded-xl bg-cream p-3 text-sm">
+                  <input type="checkbox" checked={allowPublicSummary} onChange={e => setAllowPublicSummary(e.target.checked)} className="mt-1 size-4 accent-deep"/>
+                  <span>{t('allowPublicServiceSummary')}</span>
+                </label>
                 <Button type="button" disabled={busy || !selectedProvider} onClick={() => void grantProviderAccess()}>{t('grantProviderAccess')}</Button>
               </div> : <p className="mt-3 text-sm text-forest/60">{t('noVerifiedProviders')}</p>}
               {providerAuthorizations.filter(a => !a.revoked_at).length > 0 && <ul className="mt-4 divide-y divide-deep/10">
                 {providerAuthorizations.filter(a => !a.revoked_at).map(a => {
                   const provider = providerOptions.find(p => p.provider_id === a.provider_id)
                   return <li key={a.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                    <span className="min-w-0"><b className="block truncate">{provider?.display_name ?? t('verifiedProvider')}</b><span className="text-xs text-forest/55">{t('activeAuthorization')}</span></span>
+                    <span className="min-w-0"><b className="block truncate">{provider?.display_name ?? t('verifiedProvider')}</b><span className="text-xs text-forest/55">{t('activeAuthorization')}{a.scopes?.includes('service_record_public_summary') ? ' · '+t('publicSummaryPermission') : ''}</span></span>
                     <button type="button" disabled={busy} onClick={() => void revokeProviderAccess(a.id)} className="shrink-0 font-semibold text-danger underline">{t('revokeAccess')}</button>
                   </li>
                 })}
