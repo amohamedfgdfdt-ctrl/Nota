@@ -55,8 +55,11 @@ select public.ok((select count(*) = 1 from public.assets where id = :'private_as
 select public.ok((select count(*) = 1 from public.asset_owners where asset_id = :'private_asset_id'::uuid and ended_at is null), 'asset has one active owner row');
 select public.ok((select nota_id ~ '^NT-[0-9A-F]{32}$' and length(nota_id) = 35 from public.assets where id = :'private_asset_id'::uuid), 'asset gets a 128-bit random permanent identifier');
 select public.ok((select count(*) = 1 from public.asset_events where asset_id = :'private_asset_id'::uuid and event_type = 'asset_registered'), 'registration creates an append-only event');
+reset role;
 select public.ok((select count(*) = 1 from public.asset_qr_tokens where asset_id = :'private_asset_id'::uuid and encode(token_hash,'hex') = :'private_token_hash'), 'only the SHA-256 QR token digest is persisted');
 select public.ok((select count(*) = 0 from public.asset_qr_tokens where asset_id = :'private_asset_id'::uuid and token_hash = convert_to(:'private_token','UTF8')), 'raw QR token is not persisted');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 select public.ok(public.get_accessible_asset_by_qr(:'private_token') = :'private_asset_id'::uuid, 'private QR resolves to details for its owner');
 select public.denied(format('update public.assets set nota_id = %L where id = %L', 'NT-OVERWRITE', :'private_asset_id'), 'permanent NOTA ID cannot be changed by the client');
 select public.denied(format('update public.assets set is_public = true where id = %L', :'private_asset_id'), 'publication cannot be silently enabled after registration');
