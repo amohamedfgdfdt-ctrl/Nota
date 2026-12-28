@@ -21,30 +21,6 @@ select encode(extensions.digest(convert_to(:'private_token','UTF8'),'sha256'),'h
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 
--- Diagnose the exact Storage RLS predicates before attempting the write.
-select public.ok(auth.uid() = '00000000-0000-0000-0000-00000000000e'::uuid, 'storage test has authenticated owner claim');
-select public.ok((storage.foldername(:'private_nota_id' || '/manual.pdf'))[1] = :'private_nota_id', 'storage foldername returns the expected NOTA folder');
-select public.ok(private.can_manage_asset(:'private_asset_id'::uuid), 'storage policy owner-management predicate passes');
-select public.ok(exists(select 1 from public.assets where id = :'private_asset_id'::uuid), 'storage policy can see the owned asset row');
-select public.ok(exists (
-  select 1 from public.assets a
-  where a.nota_id = (storage.foldername(:'private_nota_id' || '/manual.pdf'))[1]
-    and private.can_manage_asset(a.id)
-    and ('nota-private-asset-files' <> 'nota-public-asset-images' or a.is_public)
-), 'full storage INSERT policy expression passes for private asset');
-do $nota$
-declare p record; r record;
-begin
-  select relrowsecurity, relforcerowsecurity into r
-  from pg_class where oid='storage.objects'::regclass;
-  raise notice 'storage objects RLS enabled=%, forced=%', r.relrowsecurity, r.relforcerowsecurity;
-  for p in select policyname, permissive, roles, cmd, qual, with_check
-    from pg_policies where schemaname='storage' and tablename='objects'
-  loop
-    raise notice 'storage policy: name=%, permissive=%, roles=%, cmd=%, using=%, check=%',
-      p.policyname, p.permissive, p.roles, p.cmd, p.qual, p.with_check;
-  end loop;
-end $nota$;
 -- Storage object writes must be scoped to the caller's current asset and correct folder.
 insert into storage.objects(bucket_id, name) values ('nota-private-asset-files', :'private_nota_id' || '/manual.pdf');
 insert into storage.objects(bucket_id, name) values ('nota-public-asset-images', :'public_nota_id' || '/cover.webp');
