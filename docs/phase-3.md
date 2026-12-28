@@ -9,6 +9,7 @@ Status: implementation in progress on `feature/phase-3-provider-network`. The mi
 - Admin-only provider review RPC with approve, reject, and request-more-information decisions.
 - Provider status history.
 - Explicit asset-owner consent for a verified provider, including revocation and optional expiry.
+- Separate consent scope for public service summaries; the default grant allows private service records only.
 - Provider access is limited to a small authorized-asset list; it does not grant direct access to the full asset row or private attachments.
 - Provider-attributed service record creation.
 - Append-only service records and append-only amendment records.
@@ -20,6 +21,7 @@ Status: implementation in progress on `feature/phase-3-provider-network`. The mi
 - Direct client writes to Phase 3 tables are revoked; writes use authenticated RPCs.
 - Provider status changes require the existing platform-admin helper.
 - A provider must be verified and have a current, non-revoked, non-expired asset authorization with the service-record scope.
+- Publishing a public service summary requires the additional `service_record_public_summary` scope, granted explicitly by the asset owner.
 - Owners can revoke access.
 - Service records and amendments cannot be updated or deleted through ordinary database operations.
 - Public passport output excludes contact details, evidence paths, private descriptions, internal IDs, and private notes.
@@ -27,11 +29,11 @@ Status: implementation in progress on `feature/phase-3-provider-network`. The mi
 
 ## Remaining before production
 
-1. Review the SQL migration and run the database security test suite against a disposable/staging database.
+1. Review the SQL migration and keep the disposable PostgreSQL CI suite green; this branch now exercises application, evidence, approval, consent, revocation, append-only history, and public-summary visibility.
 2. Apply the additive migration to the target Supabase project only after review.
 3. Configure the Supabase Storage bucket policy and verify private evidence uploads and signed reads with real user roles.
 4. Add evidence-file review links to the admin screen and test them with a real platform-admin account.
-5. Test provider application, approval, owner consent, revocation, service record, and public passport end-to-end.
+5. Repeat provider application, approval, owner consent, revocation, service record, and public passport checks against real Supabase roles before enabling the feature for users.
 6. Add rate limiting and notification delivery for provider review decisions.
 7. Complete legal/privacy review before collecting real provider documents or contact information.
 
