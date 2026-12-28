@@ -46,3 +46,37 @@
   html[dir="rtl"] select.nota-field { text-align: start; }
   html[dir="ltr"] select.nota-field { text-align: start; }
 }
+
+
+/* Keep native Android controls aligned with NOTA's light surface, even in device dark mode. */
+@layer base {
+  select, select option,
+  input[type="date"], input[type="datetime-local"],
+  input[type="file"] {
+    color-scheme: light;
+  }
+  select, select option {
+    background-color: #FFFFFF;
+    color: #101C18;
+  }
+  input[type="date"], input[type="datetime-local"] {
+    direction: ltr;
+    text-align: left;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+  }
+  html[dir="rtl"] input[type="date"],
+  html[dir="rtl"] input[type="datetime-local"] {
+    direction: ltr;
+    text-align: left;
+  }
+  input[type="file"]::file-selector-button {
+    color: #064E3B;
+    background: #F5F0E5;
+    border: 1px solid rgb(6 78 59 / 18%);
+    border-radius: .5rem;
+    padding: .45rem .75rem;
+    margin-inline-end: .75rem;
+    font: inherit;
+  }
+}
