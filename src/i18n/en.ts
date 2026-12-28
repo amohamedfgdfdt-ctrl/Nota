@@ -15,6 +15,8 @@ export const en = {
   stage: 'Asset registration, permanent NOTA IDs and QR passports are available. Verified providers can add attributed service records after the asset owner grants access; ownership transfer is planned for a later phase.',
 
   sampleTitle: 'Illustration, not a real record', sampleAsset: 'Industrial sewing machine',
+  assetExamples: 'Examples', assetExamplesHint: 'Illustrative examples of assets that can be registered on NOTA, not an exhaustive list.',
+  assetExamplesList: 'Vehicle|Camera|Sewing machine|Laptop|Home appliances|Industrial equipment',
   sample1: 'Registered by its first owner', sample1By: 'Entered by owner',
   sample2: 'Motor serviced', sample2By: 'Submitted by provider, confirmed by owner',
   sample3: 'Ownership transferred', sample3By: 'Accepted by both people',
