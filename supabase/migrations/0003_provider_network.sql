@@ -146,6 +146,14 @@ create policy service_amendment_read on public.service_record_amendments for sel
 using (exists (select 1 from public.service_records r where r.id = service_record_id and
   (private.can_access_asset(r.asset_id) or exists (select 1 from public.providers p where p.id = r.provider_id and p.owner_user_id = auth.uid()) or private.is_admin())));
 
+-- The client may discover whether to show admin navigation, but cannot read or mutate the admin roster.
+create function public.is_platform_admin()
+returns boolean language sql stable set search_path = '' as $
+  select auth.uid() is not null and private.is_admin()
+$;
+revoke all on function public.is_platform_admin() from public, anon;
+grant execute on function public.is_platform_admin() to authenticated;
+
 -- Application submission: a provider can submit only its own profile.
 create function public.submit_provider_application(
   p_legal_name text, p_description text, p_service_categories text[],
