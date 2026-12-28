@@ -375,10 +375,10 @@ on conflict (id) do update set
 create policy nota_asset_storage_insert on storage.objects for insert to authenticated
 with check (
   bucket_id in ('nota-public-asset-images','nota-private-asset-files')
-  and (storage.foldername(name))[1] ~* '^NT-[0-9A-F]{32}$'
+  and (storage.foldername(objects.name))[1] ~* '^NT-[0-9A-F]{32}$'
   and exists (
     select 1 from public.assets a
-    where a.nota_id = (storage.foldername(name))[1]
+    where a.nota_id = (storage.foldername(objects.name))[1]
       and private.can_manage_asset(a.id)
       and (bucket_id <> 'nota-public-asset-images' or a.is_public)
   )
@@ -386,8 +386,8 @@ with check (
 create policy nota_asset_private_storage_read on storage.objects for select to authenticated
 using (
   bucket_id = 'nota-private-asset-files'
-  and (storage.foldername(name))[1] ~* '^NT-[0-9A-F]{32}$'
-  and exists (select 1 from public.assets a where a.nota_id = (storage.foldername(name))[1] and private.can_access_asset(a.id))
+  and (storage.foldername(objects.name))[1] ~* '^NT-[0-9A-F]{32}$'
+  and exists (select 1 from public.assets a where a.nota_id = (storage.foldername(objects.name))[1] and private.can_access_asset(a.id))
 );
 -- Storage objects are immutable from the client; the app uploads new versions under new paths.
 
