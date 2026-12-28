@@ -33,7 +33,7 @@ export function Workspace({ title, subtitle, children, actions }: {
     const active = path === to || (to !== '/' && path.startsWith(to + '/'))
     return (
       <Link key={to} to={to} aria-current={active ? 'page' : undefined}
-        className={`flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold transition-colors md:justify-start ${active ? 'bg-deep text-cream' : 'text-deep hover:bg-cream'}`}>
+        className={`flex min-h-11 items-center justify-center rounded-xl px-3 ${isAdmin ? 'text-[10px]' : 'text-sm'} font-semibold transition-colors md:justify-start ${active ? 'bg-deep text-cream' : 'text-deep hover:bg-cream'}`}>
         {t(key)}
       </Link>
     )
