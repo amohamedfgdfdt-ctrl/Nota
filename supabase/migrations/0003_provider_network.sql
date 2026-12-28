@@ -203,7 +203,7 @@ begin
 end $$;
 
 create function public.revoke_provider_asset_access(p_authorization_id uuid)
-returns void language plpgsql security definer set search_path = '' as $
+returns void language plpgsql security definer set search_path = '' as $$
 declare v_auth public.provider_asset_authorizations%rowtype;
 begin
   if auth.uid() is null then raise exception 'authentication required' using errcode='42501'; end if;
@@ -215,7 +215,7 @@ begin
   insert into public.audit_logs(actor_id,action,entity_type,entity_id,details)
   values(auth.uid(),'provider_asset_access_revoked','provider_asset_authorization',p_authorization_id,
     jsonb_build_object('asset_id',v_auth.asset_id,'provider_id',v_auth.provider_id));
-end $;
+end $$;
 
 create function public.create_provider_service_record(
   p_asset_id uuid,p_service_type text,p_service_date date,p_description text,
@@ -299,7 +299,7 @@ end $$;
 
 create function public.list_my_authorized_assets()
 returns table(authorization_id uuid,asset_id uuid,nota_id text,asset_name text,expires_at timestamptz)
-language sql stable security definer set search_path = '' as $
+language sql stable security definer set search_path = '' as $$
   select a.id, a.asset_id, x.nota_id, x.name, a.expires_at
   from public.provider_asset_authorizations a
   join public.providers p on p.id=a.provider_id
@@ -308,13 +308,13 @@ language sql stable security definer set search_path = '' as $
     and a.revoked_at is null and (a.expires_at is null or a.expires_at>now())
     and x.status='active'
   order by a.granted_at desc
-$;
+$$;
 
 -- RPC access: explicit authenticated-only execution; no client direct writes.
 
 create function public.add_provider_application_evidence(
   p_object_path text,p_file_name text,p_content_type text,p_size_bytes bigint
-) returns uuid language plpgsql security definer set search_path = '' as $
+) returns uuid language plpgsql security definer set search_path = '' as $$
 declare v_provider_id uuid; v_application_id uuid; v_id uuid;
 begin
   if auth.uid() is null then raise exception 'authentication required' using errcode='42501'; end if;
@@ -328,13 +328,13 @@ begin
   insert into public.provider_application_evidence(application_id,object_path,file_name,content_type,size_bytes,uploaded_by)
   values(v_application_id,p_object_path,p_file_name,p_content_type,p_size_bytes,auth.uid()) returning id into v_id;
   return v_id;
-end $;
+end $$;
 
 create function public.list_verified_providers()
 returns table(provider_id uuid,display_name text,kind public.provider_kind)
-language sql stable security invoker set search_path = '' as $
+language sql stable security invoker set search_path = '' as $$
   select p.id,p.display_name,p.kind from public.providers p where p.status='verified' order by p.display_name limit 100
-$;
+$$;
 
 revoke all on function public.submit_provider_application(text,text,text[],text,text,text),
   public.review_provider_application(uuid,text,text),
