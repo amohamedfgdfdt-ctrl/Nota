@@ -58,7 +58,7 @@ begin
   end if;
   begin
     insert into public.provider_plan_requests(provider_id,plan_id,requested_by,billing_interval)
-    values (:'provider_id', :'pro_plan_id', auth.uid(), 'monthly');
+    values (current_setting('test.provider_id')::uuid, current_setting('test.pro_plan_id')::uuid, auth.uid(), 'monthly');
     raise exception 'unrelated user was allowed to create a provider plan request';
   exception when insufficient_privilege then
     null;
@@ -100,7 +100,7 @@ reset role;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000002c';
 update public.subscription_plans set price_amount=125 where code='provider_pro';
-update public.provider_plan_requests set status='contacted' where provider_id=:'provider_id';
+update public.provider_plan_requests set status='contacted' where provider_id=current_setting('test.provider_id')::uuid;
 do $test$
 begin
   if (select price_amount from public.subscription_plans where code='provider_pro') <> 125 then
