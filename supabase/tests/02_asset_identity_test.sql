@@ -28,13 +28,16 @@ select public.ok(exists (
     and ('nota-private-asset-files' <> 'nota-public-asset-images' or a.is_public)
 ), 'full storage INSERT policy expression passes for private asset');
 do $nota$
-declare p record;
+declare p record; r record;
 begin
-  for p in select policyname, roles, cmd, qual, with_check
+  select relrowsecurity, relforcerowsecurity into r
+  from pg_class where oid='storage.objects'::regclass;
+  raise notice 'storage objects RLS enabled=%, forced=%', r.relrowsecurity, r.relforcerowsecurity;
+  for p in select policyname, permissive, roles, cmd, qual, with_check
     from pg_policies where schemaname='storage' and tablename='objects'
   loop
-    raise notice 'storage policy: name=%, roles=%, cmd=%, using=%, check=%',
-      p.policyname, p.roles, p.cmd, p.qual, p.with_check;
+    raise notice 'storage policy: name=%, permissive=%, roles=%, cmd=%, using=%, check=%',
+      p.policyname, p.permissive, p.roles, p.cmd, p.qual, p.with_check;
   end loop;
 end $nota$;
 -- Storage object writes must be scoped to the caller's current asset and correct folder.
