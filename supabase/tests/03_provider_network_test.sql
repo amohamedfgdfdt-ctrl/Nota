@@ -27,6 +27,14 @@ select id as test_provider_id from public.providers where owner_user_id='0000000
 select '00000000-0000-0000-0000-00000000001a' as provider_user_id \gset
 select '00000000-0000-0000-0000-00000000000e' as asset_owner_id \gset
 
+-- The asset owner creates a public test asset before provider approval.
+set role authenticated;
+set request.jwt.claim.sub = :'asset_owner_id';
+select public.register_asset('vehicles','Phase 3 Consent Test',p_brand=>'NOTA',p_is_public=>true) as test_asset \gset
+select (:'test_asset'::jsonb ->> 'asset_id') as test_asset_id \gset
+select (:'test_asset'::jsonb ->> 'qr_token') as test_asset_token \gset
+reset role;
+
 -- Applicant can submit its own application and register evidence only for an uploaded private object.
 set role authenticated;
 set request.jwt.claim.sub = :'provider_user_id';
@@ -51,7 +59,7 @@ reset role;
 set role authenticated;
 set request.jwt.claim.sub = :'asset_owner_id';
 select public.rejected(
-  format('select public.grant_provider_asset_access(%L,%L)', :'private_asset_id', :'test_provider_id'),
+  format('select public.grant_provider_asset_access(%L,%L)', :'test_asset_id', :'test_provider_id'),
   '42501','unverified provider cannot receive asset access'
 );
 reset role;
@@ -63,12 +71,9 @@ reset role;
 select public.ok((select status='verified' from public.providers where id=:'test_provider_id'::uuid),'admin approval verifies the provider');
 select public.ok((select count(*)=1 from public.provider_status_history where provider_id=:'test_provider_id'::uuid and new_status='verified'),'provider status change is audited');
 
--- Create a public asset as its owner, then exercise least-privilege service-record scopes.
+-- Exercise least-privilege service-record scopes on the owner-created asset.
 set role authenticated;
 set request.jwt.claim.sub = :'asset_owner_id';
-select public.register_asset('vehicles','Phase 3 Consent Test',p_brand=>'NOTA',p_is_public=>true) as test_asset \gset
-select (:'test_asset'::jsonb ->> 'asset_id') as test_asset_id \gset
-select (:'test_asset'::jsonb ->> 'qr_token') as test_asset_token \gset
 select public.grant_provider_asset_access(:'test_asset_id'::uuid,:'test_provider_id'::uuid) as private_authorization_id \gset
 select public.ok((select scopes=array['service_record_create']::text[] from public.provider_asset_authorizations where id=:'private_authorization_id'::uuid),'default authorization permits private service records only');
 reset role;
