@@ -199,6 +199,7 @@ begin
   if not exists(select 1 from public.providers where id=p_provider_id and status='verified') then raise exception 'provider is not verified' using errcode='42501'; end if;
   if p_expires_at is not null and p_expires_at <= now() then raise exception 'expiry must be in the future' using errcode='22023'; end if;
   if p_scopes is null or not ('service_record_create' = any(p_scopes))
+    or array_position(p_scopes,null) is not null or cardinality(p_scopes)>2
     or not (p_scopes <@ array['service_record_create','service_record_public_summary']::text[]) then
     raise exception 'invalid provider access scopes' using errcode='22023';
   end if;
@@ -265,7 +266,15 @@ begin
   if not found then raise exception 'record not found' using errcode='42501'; end if;
   if p_reason is null or char_length(btrim(p_reason)) not between 5 and 1000
     or p_correction is null or jsonb_typeof(p_correction)<>'object'
-    or (p_correction - array['service_type','service_date','description','public_summary','reference_code','is_public']) <> '{}'::jsonb then
+    or (p_correction - array['service_type','service_date','description','public_summary','reference_code']) <> '{}'::jsonb
+    or (p_correction ? 'description' and (
+      jsonb_typeof(p_correction->'description') <> 'string'
+      or char_length(btrim(p_correction->>'description')) not between 10 and 3000
+    ))
+    or (p_correction ? 'public_summary' and p_correction->'public_summary' <> 'null'::jsonb and (
+      jsonb_typeof(p_correction->'public_summary') <> 'string'
+      or char_length(p_correction->>'public_summary') > 800
+    )) then
     raise exception 'invalid amendment' using errcode='22023';
   end if;
   insert into public.service_record_amendments(service_record_id,created_by,reason,correction)
@@ -386,4 +395,4 @@ using (bucket_id='nota-provider-evidence' and (
   )
 ));
 create policy provider_evidence_storage_insert on storage.objects for insert to authenticated
-with check (bucket_id='nota-provider-evidence' and (storage.foldername(name))[1] = auth.uid()::text);
+with check (bucket_id='nota-provider-evidence' and (storage.foldername(objects.name))[1] = auth.uid()::text);
