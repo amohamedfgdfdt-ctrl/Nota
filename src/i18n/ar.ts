@@ -152,4 +152,5 @@ export const ar: Record<Key, string> = {
   selectVerifiedProvider: 'اختر مقدم خدمة موثّقًا', grantProviderAccess: 'منح الوصول', noVerifiedProviders: 'لا يوجد مقدمو خدمة موثّقون متاحون حاليًا.',
   activeAuthorization: 'صلاحية نشطة', revokeAccess: 'إلغاء الوصول', providerAccessGranted: 'تم منح مقدم الخدمة صلاحية الوصول.', providerAccessRevoked: 'تم إلغاء صلاحية مقدم الخدمة.',
 
+  optionalExpiry: 'تاريخ انتهاء الصلاحية (اختياري)',
 }
