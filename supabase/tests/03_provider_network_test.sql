@@ -68,6 +68,7 @@ select public.rejected(
   format('select public.review_provider_application(%L,%L,%L)', :'test_application_id','approved','self approval attempt'),
   '42501','provider cannot approve its own application'
 );
+select public.ok(not public.is_platform_admin(),'ordinary provider is not a platform admin');
 reset role;
 
 -- A provider cannot approve itself or be granted access before approval.
@@ -81,6 +82,7 @@ reset role;
 
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000001b';
+select public.ok(public.is_platform_admin(),'platform admin role check returns true');
 select public.review_provider_application(:'test_application_id'::uuid,'approved','Evidence reviewed for test.');
 reset role;
 select public.ok((select status='verified' from public.providers where id=:'test_provider_id'::uuid),'admin approval verifies the provider');
@@ -187,7 +189,8 @@ begin
     'amend_provider_service_record(uuid,text,jsonb)',
     'add_provider_application_evidence(text,text,text,bigint)',
     'list_verified_providers()',
-    'list_my_authorized_assets()'
+    'list_my_authorized_assets()',
+    'is_platform_admin()'
   ] loop
     if has_function_privilege('anon', f, 'EXECUTE') then raise exception 'anon can execute restricted RPC %', f; end if;
     if not has_function_privilege('authenticated', f, 'EXECUTE') then raise exception 'authenticated cannot execute RPC %', f; end if;
