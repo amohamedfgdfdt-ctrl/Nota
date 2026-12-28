@@ -192,7 +192,7 @@ end $$;
 create function public.grant_provider_asset_access(
   p_asset_id uuid,p_provider_id uuid,p_expires_at timestamptz default null,
   p_scopes text[] default array['service_record_create']::text[]
-) returns uuid language plpgsql security definer set search_path = '' as $
+) returns uuid language plpgsql security definer set search_path = '' as $grant$
 declare v_id uuid;
 begin
   if auth.uid() is null or not private.can_manage_asset(p_asset_id) then raise exception 'asset owner authorization required' using errcode='42501'; end if;
@@ -208,7 +208,7 @@ begin
   values(auth.uid(),'provider_asset_access_granted','provider_asset_authorization',v_id,
     jsonb_build_object('asset_id',p_asset_id,'provider_id',p_provider_id,'expires_at',p_expires_at));
   return v_id;
-end $$;
+end $grant$;
 
 create function public.revoke_provider_asset_access(p_authorization_id uuid)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -362,7 +362,7 @@ revoke all on function public.submit_provider_application(text,text,text[],text,
   public.add_provider_application_evidence(text,text,text,bigint), public.list_verified_providers(), public.list_my_authorized_assets() from public, anon;
 grant execute on function public.submit_provider_application(text,text,text[],text,text,text),
   public.review_provider_application(uuid,text,text),
-  public.grant_provider_asset_access(uuid,uuid,timestamptz),
+  public.grant_provider_asset_access(uuid,uuid,timestamptz,text[]),
   public.revoke_provider_asset_access(uuid),
   public.create_provider_service_record(uuid,text,date,text,text,text,boolean),
   public.amend_provider_service_record(uuid,text,jsonb),
