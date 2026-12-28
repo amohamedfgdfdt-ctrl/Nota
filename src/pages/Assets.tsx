@@ -119,7 +119,7 @@ export function Assets() {
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-cream text-xl text-deep" aria-hidden="true">◇</span>
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${asset.status === 'active' ? 'bg-emerald/10 text-deep' : 'bg-forest/10 text-forest/60'}`}>{t(asset.status as Key)}</span>
                   </div>
-                  <p className="text-xs font-semibold tracking-wide text-emerald">{asset.nota_id}</p>
+                  <p className="text-xs font-semibold tracking-wide text-emerald"><bdi dir="ltr">{asset.nota_id}</bdi></p>
                   <h2 className="mt-1 truncate text-lg font-semibold text-deep group-hover:text-emerald">{asset.name}</h2>
                   <p className="mt-1 text-sm text-forest/60">{categoryName(asset.asset_categories, locale)}</p>
                   <p className="mt-4 border-t border-deep/10 pt-3 text-xs text-forest/50">{[asset.brand, asset.model].filter(Boolean).join(' · ') || date(asset.created_at)}</p>
@@ -202,14 +202,14 @@ export function AssetNew() {
     finally { setBusy(false) }
   }
 
-  const passportUrl = created ? `${location.origin}/p/${encodeURIComponent(created.qr_token)}` : ''
+  const passportUrl = created ? absoluteHref(`/p/${encodeURIComponent(created.qr_token)}`) : ''
   const categoryLabel = (c: Category) => locale === 'ar' ? c.name_ar : c.name_en
 
   return (
     <Workspace title={created ? t('assetCreated') : t('addAsset')} subtitle={created ? t('qrWarning') : t('assetsSubtitle')}>
       {created ? (
         <div className="mx-auto max-w-2xl rounded-3xl border border-deep/10 bg-white p-6 shadow-sm sm:p-9">
-          <div className="mb-5 flex items-center gap-3"><span className="grid size-11 place-items-center rounded-full bg-emerald/15 text-2xl text-deep">✓</span><div><h2 className="text-xl font-semibold text-deep">{t('assetCreated')}</h2><p className="text-sm text-forest/60">{t('assetId')}: <strong>{created.nota_id}</strong></p></div></div>
+          <div className="mb-5 flex items-center gap-3"><span className="grid size-11 place-items-center rounded-full bg-emerald/15 text-2xl text-deep">✓</span><div><h2 className="text-xl font-semibold text-deep">{t('assetCreated')}</h2><p className="text-sm text-forest/60">{t('assetId')}: <strong><bdi dir="ltr">{created.nota_id}</bdi></strong></p></div></div>
           {fileWarning && <div className="mb-4"><Notice tone="error">{t('uploadPartialError')}</Notice></div>}
           {error && <div className="mb-4"><Notice tone="error">{t(error)}</Notice></div>}
           <div className="grid gap-7 sm:grid-cols-[1fr_220px] sm:items-center">
