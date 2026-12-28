@@ -145,7 +145,7 @@ export const en = {
   reviewNote: 'Review note or reason', approveProvider: 'Approve provider', requestMoreInfo: 'Request more information', rejectProvider: 'Reject application',
   providerAssetAccess: 'Provider access', providerAssetAccessHint: 'Grant a verified provider permission to create service records for this asset. Access is limited to this asset and can be revoked.',
   allowPublicServiceSummary: 'Also allow this provider to publish a public service summary on the asset passport.', publicSummaryPermission: 'Public summary permission enabled', publicSummaryConsentRequired: 'The asset owner has not allowed public service summaries for this asset. You can still create private service records.',
-  selectVerifiedProvider: 'Select a verified provider', grantProviderAccess: 'Grant access', noVerifiedProviders: 'No verified providers are currently available.',
+  selectVerifiedProvider: 'Select a verified provider', providerAlreadyAuthorized: 'This provider already has active access to this asset.', grantProviderAccess: 'Grant access', noVerifiedProviders: 'No verified providers are currently available.',
   activeAuthorization: 'Active access', revokeAccess: 'Revoke access', providerAccessGranted: 'Provider access granted.', providerAccessRevoked: 'Provider access revoked.',
 
   optionalExpiry: 'Access expiration (optional)',
