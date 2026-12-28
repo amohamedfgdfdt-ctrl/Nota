@@ -153,7 +153,8 @@ export function Landing() {
           <h2 className={`${h2} text-deep`}>{t("priceTitle")}</h2><p className="mt-2 text-forest/75">{t("priceIntro")}</p>
           {plansLoading ? <p className="mt-6 text-sm text-forest/65">{t("loading")}</p> : plansError ? <Notice tone="error">{t("plansUnavailable")}</Notice> : (
             <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">{plans.map(plan => {
-              const price = plan.price_amount === 0 ? t("freePlan") : plan.price_amount == null ? (plan.billing_interval === "custom" ? t("customPricing") : t("pricePending")) : `${new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-EG", { style: "currency", currency: plan.currency, maximumFractionDigits: 0 }).format(plan.price_amount)} / ${t(plan.billing_interval === "yearly" ? "yearly" : "monthly")}`
+              const formattedPrice = plan.price_amount == null ? "" : new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-EG", { style: "currency", currency: plan.currency, maximumFractionDigits: 0 }).format(plan.price_amount)
+              const price = plan.price_amount === 0 ? t("freePlan") : plan.price_amount == null ? (plan.billing_interval === "custom" ? t("customPricing") : t("pricePending")) : plan.billing_interval === "custom" ? formattedPrice : `${formattedPrice} / ${t(plan.billing_interval === "yearly" ? "yearly" : "monthly")}`
               const features = locale === "ar" ? plan.features_ar : plan.features_en
               return <li key={plan.id} className="flex flex-col rounded-2xl border border-deep/10 bg-cream p-5 shadow-sm">
                 <span className="text-xs font-semibold text-emerald">{t(plan.audience as Key)}</span>
