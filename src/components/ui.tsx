@@ -65,6 +65,8 @@ type SelectProps = {
 export function Select({ value, defaultValue, onChange, children, className = field, name, required, disabled, 'aria-label': ariaLabel }: SelectProps) {
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [invalid, setInvalid] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const options = Children.toArray(children).filter(isValidElement).map((child: any) => ({
@@ -72,7 +74,7 @@ export function Select({ value, defaultValue, onChange, children, className = fi
     label: child.props.children,
     disabled: Boolean(child.props.disabled),
   }))
-  const selected = value ?? defaultValue ?? ''
+  const selected = value !== undefined ? value : defaultValue !== undefined ? defaultValue : options[0]?.value ?? ''
   const selectedIndex = Math.max(0, options.findIndex(option => option.value === selected))
   useEffect(() => {
     if (!open) return
@@ -95,10 +97,10 @@ export function Select({ value, defaultValue, onChange, children, className = fi
       if (!options[next]?.disabled) { setActive(next); break }
     }
   }
-  return <div ref={root} className="relative w-full">
+  return <div ref={root} className="relative w-full" onSubmitCapture={event => { if (required && !selected) { event.preventDefault(); setInvalid(true); trigger.current?.focus() } }}>
     {name && <input type="hidden" name={name} value={selected} />}
-    <button id={id} type="button" disabled={disabled} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open}
-      aria-required={required} className={className + ' flex w-full items-center justify-between gap-3 text-start'}
+    <button ref={trigger} id={id} type="button" disabled={disabled} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open}
+      aria-required={required} aria-invalid={invalid || undefined} className={className + ' flex w-full items-center justify-between gap-3 text-start ' + (invalid ? 'border-danger ring-2 ring-danger/15' : '')}
       onClick={() => { setActive(selectedIndex); setOpen(v => !v) }}
       onKeyDown={event => {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); if (!open) setOpen(true); move(event.key === 'ArrowDown' ? 1 : -1) }
@@ -112,8 +114,8 @@ export function Select({ value, defaultValue, onChange, children, className = fi
     </button>
     {open && <ul role="listbox" aria-labelledby={id} className="absolute inset-x-0 top-[calc(100%+.35rem)] z-50 max-h-60 overflow-y-auto rounded-xl border border-deep/15 bg-white p-1 shadow-xl">
       {options.map((option, index) => <li key={option.value} role="option" aria-selected={selected === option.value} aria-disabled={option.disabled}>
-        <button type="button" disabled={option.disabled} className={'min-h-11 w-full rounded-lg px-3 text-start text-sm hover:bg-cream focus:bg-cream focus:outline-none ' + (selected === option.value ? 'bg-emerald/15 font-semibold text-deep' : 'text-forest')}
-          onMouseEnter={() => setActive(index)} onClick={() => choose(index)}>{option.label}</button>
+        <button type="button" disabled={option.disabled} className={'min-h-11 w-full rounded-lg px-3 text-start text-sm hover:bg-cream focus:bg-cream focus:outline-none ' + (active === index ? 'bg-cream' : '') + ' ' + (selected === option.value ? 'font-semibold text-deep' : 'text-forest')}
+          onMouseEnter={() => setActive(index)} onClick={() => { choose(index); setInvalid(false) }}>{option.label}</button>
       </li>)}
     </ul>}
   </div>
