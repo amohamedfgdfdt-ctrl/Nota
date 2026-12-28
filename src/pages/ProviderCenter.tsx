@@ -4,7 +4,7 @@ import type { Key } from '../i18n/en.ts'
 import { api } from '../lib/api.ts'
 import { ApiError } from '../lib/supabase.ts'
 import { navigate } from '../lib/router.tsx'
-import { Button, Field, field, Notice } from '../components/ui.tsx'
+import { Button, Field, Select, field, Notice } from '../components/ui.tsx'
 import { Workspace } from '../components/Workspace.tsx'
 
 type Provider = { id: string; status: string; display_name: string; kind: string }
@@ -156,7 +156,7 @@ export function ProviderCenter() {
                   {authorizedAssets.length ? <ul className="mt-4 divide-y divide-deep/10">{authorizedAssets.map(item => <li key={item.authorization_id} className="py-3"><p className="font-semibold text-deep">{item.asset_name}</p><p className="mt-1 text-xs text-forest/60"><bdi dir="ltr">{item.nota_id}</bdi>{item.expires_at ? <> · {t('authorizationExpires')}: <bdi dir="ltr">{new Date(item.expires_at).toLocaleDateString()}</bdi></> : ''}</p></li>)}</ul> : <p className="mt-2 text-sm text-forest/60">{t('noAuthorizedAssets')}</p>}
                   {authorizedAssets.length > 0 && <form onSubmit={submitServiceRecord} className="mt-6 space-y-3 border-t border-deep/10 pt-5">
                     <h3 className="font-semibold text-deep">{t('newServiceRecord')}</h3>
-                    <label className="block text-sm font-semibold">{t('selectAsset')}<select name="asset_id" required value={selectedAssetId} onChange={e => setSelectedAssetId(e.target.value)} className={field+' mt-1.5'}>{authorizedAssets.map(item => <option key={item.asset_id} value={item.asset_id}>{item.asset_name} — {item.nota_id}</option>)}</select></label>
+                    <label className="block text-sm font-semibold">{t('selectAsset')}<Select name="asset_id" required value={selectedAssetId} onChange={e => setSelectedAssetId(e.target.value)} className={field+' mt-1.5'}>{authorizedAssets.map(item => <option key={item.asset_id} value={item.asset_id}>{item.asset_name} — {item.nota_id}</option>)}</Select></label>
                     <Field name="service_type" label="serviceType" required maxLength={100}/>
                     <Field name="service_date" label="serviceDate" type="date" required/>
                     <label className="block text-sm font-semibold">{t('serviceDescription')}<textarea name="service_description" required minLength={10} maxLength={3000} className={field+' mt-1.5 min-h-28 py-3'}/></label>

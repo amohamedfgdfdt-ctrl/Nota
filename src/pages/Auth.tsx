@@ -5,7 +5,7 @@ import { api } from '../lib/api.ts'
 import { ApiError } from '../lib/supabase.ts'
 import { check, email, loginSchema, password, signUpSchema, type Errors } from '../lib/validation.ts'
 import { absoluteHref, Link, navigate } from '../lib/router.tsx'
-import { Button, Field, field, Narrow, Notice } from '../components/ui.tsx'
+import { Button, Field, Select, field, Narrow, Notice } from '../components/ui.tsx'
 import { z } from 'zod'
 
 /** Shared submit handling: field errors, server errors, and a busy state. */
@@ -56,9 +56,9 @@ export function SignUp() {
           {type === 'business' && <Field name="organization_name" label="orgName" error={f.errors.organization_name} autoComplete="organization" />}
           {type === 'provider' && (
             <label className="block pb-3 text-sm font-semibold">{t('providerKind')}
-              <select name="provider_kind" className={`${field} mt-1.5 font-normal`}>
+              <Select name="provider_kind" className={`${field} mt-1.5 font-normal`}>
                 {(['technician', 'workshop', 'maintenance_company', 'authorized_service'] as const).map((k) => <option key={k} value={k}>{t(k)}</option>)}
-              </select>
+              </Select>
             </label>
           )}
           <Field name="email" type="email" label="email" error={f.errors.email} autoComplete="email" />
