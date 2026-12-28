@@ -1,0 +1,123 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useI18n } from '../i18n/index.tsx'
+import type { Key } from '../i18n/en.ts'
+import { api } from '../lib/api.ts'
+import { ApiError } from '../lib/supabase.ts'
+import { navigate } from '../lib/router.tsx'
+import { Button, Field, field, Notice } from '../components/ui.tsx'
+import { Workspace } from '../components/Workspace.tsx'
+
+type Provider = { id: string; status: string; display_name: string; kind: string }
+type Application = {
+  id: string; legal_name: string; description: string; service_categories: string[]
+  contact_email: string; contact_phone: string | null; service_region: string
+  status: string; review_note: string | null; submitted_at: string | null
+}
+
+export function ProviderCenter() {
+  const { t } = useI18n()
+  const [provider, setProvider] = useState<Provider | null>(null)
+  const [application, setApplication] = useState<Application | null>(null)
+  const [userId, setUserId] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<Key | null>(null)
+  const [done, setDone] = useState(false)
+
+  const load = useCallback(async () => {
+    setLoading(true); setError(null)
+    try {
+      const session = await api.session()
+      if (!session) return navigate('/login', true)
+      setUserId(session.user_id)
+      const rows = await api.rest(`providers?owner_user_id=eq.${encodeURIComponent(session.user_id)}&select=id,status,display_name,kind`)
+      const current = rows[0] as Provider | undefined
+      setProvider(current ?? null)
+      if (current) {
+        const apps = await api.rest(`provider_applications?provider_id=eq.${encodeURIComponent(current.id)}&select=id,legal_name,description,service_categories,contact_email,contact_phone,service_region,status,review_note,submitted_at`)
+        setApplication((apps[0] as Application | undefined) ?? null)
+      }
+    } catch (cause) { setError(cause instanceof ApiError ? cause.key : 'errGeneric') }
+    finally { setLoading(false) }
+  }, [])
+
+  useEffect(() => { void load() }, [load])
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const categories = String(data.get('service_categories') ?? '').split(',').map(v => v.trim()).filter(Boolean)
+    const file = (form.elements.namedItem('evidence') as HTMLInputElement)?.files?.[0]
+    setBusy(true); setError(null); setDone(false)
+    try {
+      const applicationId = await api.rpc('submit_provider_application', {
+        p_legal_name: String(data.get('legal_name') ?? ''),
+        p_description: String(data.get('description') ?? ''),
+        p_service_categories: categories,
+        p_contact_email: String(data.get('contact_email') ?? ''),
+        p_contact_phone: String(data.get('contact_phone') ?? ''),
+        p_service_region: String(data.get('service_region') ?? ''),
+      }) as string
+      if (file) {
+        if (!['application/pdf','image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) {
+          throw new ApiError('errTooLarge')
+        }
+        const safeName = file.name.normalize('NFKC').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || 'evidence'
+        const path = `${userId}/${crypto.randomUUID()}-${safeName}`
+        await api.upload('nota-provider-evidence', path, file)
+        await api.rpc('add_provider_application_evidence', {
+          p_object_path: path, p_file_name: file.name.slice(0,255), p_content_type: file.type, p_size_bytes: file.size,
+        })
+      }
+      setDone(true)
+      await load()
+    } catch (cause) { setError(cause instanceof ApiError ? cause.key : 'errGeneric') }
+    finally { setBusy(false) }
+  }
+
+  return (
+    <Workspace title={t('providerCenterTitle')} subtitle={t('providerCenterSubtitle')}>
+      {loading ? <div role="status" className="rounded-2xl bg-white p-8 text-center">{t('loading')}</div> : (
+        <div className="mx-auto max-w-3xl space-y-5">
+          {error && <Notice tone="error">{t(error)}</Notice>}
+          {done && <Notice>{t('providerApplicationSent')}</Notice>}
+          {!provider ? <Notice tone="error">{t('providerAccountRequired')}</Notice> : (
+            <>
+              <section className="rounded-2xl border border-deep/10 bg-white p-5 sm:p-7">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div><p className="text-xs text-forest/55">{t('providerAccount')}</p><h2 className="mt-1 text-xl font-semibold text-deep">{provider.display_name}</h2></div>
+                  <span className="rounded-full bg-cream px-3 py-1.5 text-sm font-semibold text-deep">{t(provider.status as Key)}</span>
+                </div>
+                {application && <div className="mt-4 rounded-xl bg-cream p-4">
+                  <p className="font-semibold text-deep">{t('applicationStatus')}: {t(application.status as Key)}</p>
+                  {application.review_note && <p className="mt-2 text-sm leading-6 text-forest/70">{application.review_note}</p>}
+                  {application.submitted_at && <p className="mt-2 text-xs text-forest/50">{t('submittedAt')}: <bdi dir="ltr">{new Date(application.submitted_at).toLocaleString()}</bdi></p>}
+                </div>}
+              </section>
+              {provider.status !== 'verified' && (
+                <form onSubmit={submit} className="space-y-4 rounded-2xl border border-deep/10 bg-white p-5 sm:p-7">
+                  <h2 className="text-xl font-semibold text-deep">{t('providerApplication')}</h2>
+                  <Field name="legal_name" label="providerLegalName" required defaultValue={application?.legal_name ?? provider.display_name} maxLength={160}/>
+                  <label className="block text-sm font-semibold">{t('providerDescription')}
+                    <textarea name="description" required minLength={20} maxLength={3000} defaultValue={application?.description ?? ''} className={field+' mt-1.5 min-h-28 py-3'}/>
+                  </label>
+                  <Field name="service_categories" label="providerCategories" required defaultValue={application?.service_categories.join(', ') ?? ''} hint="providerCategoriesHint"/>
+                  <Field name="contact_email" type="email" label="providerContactEmail" required defaultValue={application?.contact_email ?? ''}/>
+                  <Field name="contact_phone" label="providerContactPhone" defaultValue={application?.contact_phone ?? ''}/>
+                  <Field name="service_region" label="providerRegion" required defaultValue={application?.service_region ?? ''}/>
+                  <label className="block text-sm font-semibold">{t('providerEvidence')}
+                    <input name="evidence" type="file" accept=".pdf,image/jpeg,image/png,image/webp" className={field+' mt-1.5 py-2'}/>
+                    <span className="mt-1 block text-xs font-normal text-forest/60">{t('providerEvidenceHint')}</span>
+                  </label>
+                  <p className="text-xs leading-5 text-forest/60">{t('providerReviewDisclaimer')}</p>
+                  <Button type="submit" disabled={busy}>{busy ? t('saving') : t('submitProviderApplication')}</Button>
+                </form>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </Workspace>
+  )
+}
