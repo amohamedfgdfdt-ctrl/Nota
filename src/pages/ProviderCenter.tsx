@@ -189,9 +189,6 @@ export function ProviderCenter() {
               {provider.status === 'verified' && (
                 <section className="rounded-2xl border border-deep/10 bg-white p-5 sm:p-7">
                   <h2 className="text-xl font-semibold text-deep">{t('authorizedAssetsTitle')}</h2>
-              {provider.status === 'verified' && (
-                <section className="rounded-2xl border border-deep/10 bg-white p-5 sm:p-7">
-                  <h2 className="text-xl font-semibold text-deep">{t('authorizedAssetsTitle')}</h2>
                   {authorizedAssets.length ? <ul className="mt-4 divide-y divide-deep/10">{authorizedAssets.map(item => <li key={item.authorization_id} className="py-3"><p className="font-semibold text-deep">{item.asset_name}</p><p className="mt-1 text-xs text-forest/60"><bdi dir="ltr">{item.nota_id}</bdi>{item.expires_at ? <> · {t('authorizationExpires')}: <bdi dir="ltr">{new Date(item.expires_at).toLocaleDateString()}</bdi></> : ''}</p></li>)}</ul> : <p className="mt-2 text-sm text-forest/60">{t('noAuthorizedAssets')}</p>}
                   {authorizedAssets.length > 0 && <form onSubmit={submitServiceRecord} className="mt-6 space-y-3 border-t border-deep/10 pt-5">
                     <h3 className="font-semibold text-deep">{t('newServiceRecord')}</h3>
