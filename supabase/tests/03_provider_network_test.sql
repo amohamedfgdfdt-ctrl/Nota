@@ -49,6 +49,14 @@ select public.add_provider_application_evidence(
 ) as test_evidence_id \gset
 select public.ok((select count(*)=1 from public.provider_applications where id=:'test_application_id'::uuid and status='pending_review'),'provider application enters pending review');
 select public.ok((select count(*)=1 from public.provider_application_evidence where id=:'test_evidence_id'::uuid),'uploaded evidence is registered');
+select public.ok((select count(*)=1 from storage.objects where bucket_id='nota-provider-evidence' and name=:'provider_user_id' || '/evidence.pdf'),'provider can read its own registered evidence file');
+select public.ok((select count(*)=1 from storage.objects where bucket_id='nota-provider-evidence' and name=:'provider_user_id' || '/evidence.pdf'),'provider evidence remains in the private bucket');
+set request.jwt.claim.sub = :'asset_owner_id';
+select public.ok((select count(*)=0 from storage.objects where bucket_id='nota-provider-evidence'),'unrelated asset owner cannot read provider evidence files');
+select public.ok((select count(*)=0 from public.provider_application_evidence),'unrelated asset owner cannot read provider evidence metadata');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000001b';
+select public.ok((select count(*)=1 from storage.objects where bucket_id='nota-provider-evidence' and name=:'provider_user_id' || '/evidence.pdf'),'admin can read provider evidence for review');
+set request.jwt.claim.sub = :'provider_user_id';
 select public.rejected(
   format('select public.add_provider_application_evidence(%L,%L,%L,%s)', :'provider_user_id' || '/missing.pdf','missing.pdf','application/pdf',1024),
   '22023','evidence metadata cannot reference a missing Storage object'
