@@ -101,6 +101,7 @@ export const en = {
   privateDocumentsHint: 'Supporting documents stay private, including photos or scans selected in this field.',
   uploadImages: 'Asset photos', uploadDocuments: 'Supporting documents (private)', addFiles: 'Add files', filesTitle: 'Files and photos',
   uploadHint: 'Images up to 8 MB each. Documents up to 12 MB each. Sensitive documents are stored privately.',
+  chooseFiles: 'Choose files', noFileChosen: 'No file selected', dateFormatHint: 'Enter the date as day/month/year, for example 28/12/2026.',
   uploadPartialError: 'The asset was registered, but one or more files could not be uploaded. You can try again from the asset page.',
   fileTooLarge: 'A selected file exceeds the allowed size.', assetUpdated: 'Asset details updated.', updated: 'Updated',
   passportUnavailable: 'This passport is not available for public viewing.', privateQrHelp: 'Private assets can be opened only by a signed-in current owner or an authorized organisation member. Log in with the account that has access, then scan the QR code again. Invalid, revoked or archived links remain unavailable.', notPublic: 'Private passport',

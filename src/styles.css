@@ -82,3 +82,9 @@
     font: inherit;
   }
 }
+
+
+/* Purchase dates use an explicit day/month/year text format in every locale. */
+@layer base {
+  input[data-date-format="dmy"] { direction: ltr; text-align: left; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+}

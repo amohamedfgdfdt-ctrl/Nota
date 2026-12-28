@@ -6,8 +6,24 @@ import { api } from '../lib/api.ts'
 import { ApiError } from '../lib/supabase.ts'
 import { assetSchema, check, type Errors } from '../lib/validation.ts'
 import { absoluteHref, Link, navigate } from '../lib/router.tsx'
-import { Button, Field, LanguageSwitch, Select, field, Notice, primary, secondary } from '../components/ui.tsx'
+import { Button, Field, FileField, LanguageSwitch, Select, field, Notice, primary, secondary } from '../components/ui.tsx'
 import { Workspace } from '../components/Workspace.tsx'
+
+function displayDate(value?: string | null) {
+  if (!value) return ''
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : value
+}
+
+function isoDate(value: string) {
+  if (!value.trim()) return ''
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim())
+  if (!match) return ''
+  const day = Number(match[1]), month = Number(match[2]), year = Number(match[3])
+  const parsed = new Date(Date.UTC(year, month - 1, day))
+  if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) return ''
+  return `${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`
+}
 
 type Category = { key: string; name_en: string; name_ar: string }
 type OrganisationOption = { organization_id: string; role: 'owner' | 'admin' | 'member'; organizations: { name: string } | { name: string }[] }
@@ -186,10 +202,13 @@ export function AssetNew() {
       ...Array.from((form.elements.namedItem('images') as HTMLInputElement)?.files ?? []).map((file) => ({ file, publicImage: true })),
       ...Array.from((form.elements.namedItem('documents') as HTMLInputElement)?.files ?? []).map((file) => ({ file, publicImage: false })),
     ]
+    const purchaseDateInput = String(data.get('purchase_date') ?? '')
+    const normalizedPurchaseDate = isoDate(purchaseDateInput)
+    if (purchaseDateInput.trim() && !normalizedPurchaseDate) { setFieldErrors({ purchase_date: 'dateFormatHint' }); setBusy(false); return }
     const parsed = check(assetSchema, {
       category_key: String(data.get('category_key') ?? ''), name: String(data.get('name') ?? ''),
       brand: String(data.get('brand') ?? ''), model: String(data.get('model') ?? ''),
-      serial_number: String(data.get('serial_number') ?? ''), purchase_date: String(data.get('purchase_date') ?? ''),
+      serial_number: String(data.get('serial_number') ?? ''), purchase_date: isoDate(String(data.get('purchase_date') ?? '')),
       description: String(data.get('description') ?? ''), is_public: isPublic,
     })
     if (!parsed.data) { setFieldErrors(parsed.errors); setBusy(false); return }
@@ -234,10 +253,10 @@ export function AssetNew() {
               <Field name="brand" label="assetBrand" error={fieldErrors.brand} maxLength={100} />
               <Field name="model" label="assetModel" error={fieldErrors.model} maxLength={100} />
               <Field name="serial_number" label="assetSerial" hint={selectedCategory === 'vehicles' ? 'serialHintVehicle' : ['electronics','appliances'].includes(selectedCategory) ? 'serialHintProduct' : ['industrial_equipment','machinery'].includes(selectedCategory) ? 'serialHintEquipment' : 'serialHintGeneral'} error={fieldErrors.serial_number} maxLength={120} />
-              <Field name="purchase_date" label="purchaseDate" type="date" error={fieldErrors.purchase_date} />
+              <Field name="purchase_date" label="purchaseDate" type="text" dir="ltr" data-date-format="dmy" inputMode="numeric" placeholder="DD/MM/YYYY" maxLength={10} defaultValue="" error={fieldErrors.purchase_date} />
               <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">{t('assetDescription')}</span><textarea name="description" className={`${field} min-h-28 py-3`} maxLength={2000} /></label>
-              <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">{t('uploadImages')}</span><input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple className={`${field} py-2`} /><span className="mt-1 block text-xs text-forest/55">{t('uploadHint')}</span></label>
-              <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">{t('uploadDocuments')}</span><input name="documents" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple className={`${field} py-2`} /><span className="mt-1 block text-xs text-forest/55">{t('privateDocumentsHint')}</span></label>
+              <div className="sm:col-span-2"><FileField name="images" label="uploadImages" accept="image/jpeg,image/png,image/webp" multiple hint="uploadHint" /></div>
+              <div className="sm:col-span-2"><FileField name="documents" label="uploadDocuments" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hint="privateDocumentsHint" /></div>
               <fieldset className="rounded-2xl border border-deep/15 bg-cream/65 p-4 sm:col-span-2">
                 <label className="flex cursor-pointer items-start gap-3"><input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} className="mt-1 size-4 accent-emerald" /><span><strong className="block text-sm text-deep">{isPublic ? t('publicPassport') : t('privatePassport')}</strong><span className="mt-1 block text-sm leading-6 text-forest/65">{isPublic ? t('publicPassportHint') : t('privatePassportHint')}{isPublic && <span className="mt-2 block text-xs font-semibold text-deep">{t('publicPhotoWarning')}</span>}</span></span></label>
               </fieldset>
@@ -383,11 +402,14 @@ export function AssetDetail({ id }: { id: string }) {
     event.preventDefault(); if (!asset) return
     setBusy(true); setError(null); setNotice(null)
     const form = new FormData(event.currentTarget)
+    const purchaseDateInput = String(form.get('purchase_date') ?? '')
+    const normalizedPurchaseDate = isoDate(purchaseDateInput)
+    if (purchaseDateInput.trim() && !normalizedPurchaseDate) { setError('dateFormatHint'); setBusy(false); return }
     const body = {
       name: String(form.get('name') ?? '').trim(), brand: String(form.get('brand') ?? '').trim() || null,
       model: String(form.get('model') ?? '').trim() || null,
       serial_number: String(form.get('serial_number') ?? '').trim() || null,
-      purchase_date: String(form.get('purchase_date') ?? '') || null,
+      purchase_date: isoDate(String(form.get('purchase_date') ?? '')) || null,
       description: String(form.get('description') ?? '').trim() || null,
     }
     if (!body.name || body.name.length > 120) { setError('errRequired'); setBusy(false); return }
@@ -413,11 +435,11 @@ export function AssetDetail({ id }: { id: string }) {
               <Field name="brand" label="assetBrand" defaultValue={asset.brand ?? ''} maxLength={100} />
               <Field name="model" label="assetModel" defaultValue={asset.model ?? ''} maxLength={100} />
               <Field name="serial_number" label="assetSerial" defaultValue={asset.serial_number ?? ''} maxLength={120} />
-              <Field name="purchase_date" label="purchaseDate" type="date" defaultValue={asset.purchase_date ?? ''} />
+              <Field name="purchase_date" label="purchaseDate" type="text" dir="ltr" inputMode="numeric" placeholder="DD/MM/YYYY" maxLength={10} defaultValue={displayDate(asset.purchase_date)} />
               <label className="sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">{t('assetDescription')}</span><textarea name="description" defaultValue={asset.description ?? ''} maxLength={2000} className={`${field} min-h-24 py-3`} /></label>
               <div className="sm:col-span-2"><Button type="submit" disabled={busy}>{busy ? t('saving') : t('save')}</Button></div>
             </form> : <div className="rounded-xl bg-cream p-4 text-sm text-forest/60">{t('readOnlyAccess')}</div>}
-            <div className="mt-8 border-t border-deep/10 pt-6"><h3 className="font-semibold text-deep">{t('filesTitle')}</h3>{canManage && <form onSubmit={addFiles} className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end"><label className="min-w-0 flex-1 text-sm"><span className="mb-1.5 block font-semibold">{t('addFiles')}</span><input name="moreFiles" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" className={`${field} py-2`} /><span className="mt-1 block text-xs text-forest/55">{t('uploadHint')}</span></label><Button type="submit" disabled={fileBusy}>{fileBusy ? t('saving') : t('addFiles')}</Button></form>}{files.length ? <ul className="mt-3 space-y-2">{files.map((file) => <li key={file.id} className="flex items-center justify-between gap-3 rounded-xl bg-cream p-3 text-sm"><span className="min-w-0 truncate">{file.file_name}</span><a href={file.href} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-deep underline">{t('openFile')}</a></li>)}</ul> : <p className="mt-2 text-sm text-forest/55">—</p>}</div>
+            <div className="mt-8 border-t border-deep/10 pt-6"><h3 className="font-semibold text-deep">{t('filesTitle')}</h3>{canManage && <form onSubmit={addFiles} className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end"><div className="min-w-0 flex-1"><FileField name="moreFiles" label="addFiles" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hint="uploadHint" /></div><Button type="submit" disabled={fileBusy}>{fileBusy ? t('saving') : t('addFiles')}</Button></form>}{files.length ? <ul className="mt-3 space-y-2">{files.map((file) => <li key={file.id} className="flex items-center justify-between gap-3 rounded-xl bg-cream p-3 text-sm"><span className="min-w-0 truncate">{file.file_name}</span><a href={file.href} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-deep underline">{t('openFile')}</a></li>)}</ul> : <p className="mt-2 text-sm text-forest/55">—</p>}</div>
             <div className="mt-8 border-t border-deep/10 pt-6"><h3 className="font-semibold text-deep">{t('serviceHistoryTitle')}</h3>{serviceRecords.length ? <ol className="mt-4 space-y-4">{serviceRecords.map((record) => <li key={record.id} className="rounded-xl bg-cream/70 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold text-deep">{record.service_type}</h4><span className="text-xs text-forest/55">{record.is_public ? t('publicServiceRecord') : t('privateServiceRecord')}</span></div><p className="mt-1 text-xs text-forest/55"><bdi>{record.provider_name_snapshot}</bdi> · <bdi dir="ltr">{record.service_date}</bdi></p><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-forest/75">{record.description}</p>{record.public_summary && <p className="mt-2 rounded-lg border border-deep/10 bg-white/70 p-3 text-sm leading-6 text-forest/70">{record.public_summary}</p>}{serviceAmendments.filter((amendment) => amendment.service_record_id === record.id).length > 0 && <div className="mt-4 border-t border-deep/10 pt-3"><p className="text-xs font-semibold text-deep">{t('correctionsTitle')}</p><ol className="mt-2 space-y-3">{serviceAmendments.filter((amendment) => amendment.service_record_id === record.id).map((amendment) => <li key={amendment.id} className="border-s-2 border-champagne ps-3"><p className="text-xs text-forest/55">{date(amendment.created_at)}</p><p className="mt-1 text-sm font-medium text-deep">{amendment.reason}</p>{amendment.correction.description && <p className="mt-1 whitespace-pre-wrap text-sm text-forest/70">{amendment.correction.description}</p>}{amendment.correction.public_summary && <p className="mt-1 text-sm text-forest/60">{amendment.correction.public_summary}</p>}</li>)}</ol></div>}</li>)}</ol> : <p className="mt-2 text-sm text-forest/55">{t('noServiceRecords')}</p>}</div>
             <div className="mt-8 border-t border-deep/10 pt-6"><h3 className="font-semibold text-deep">{t('assetStatus')}</h3><p className="mt-2 text-sm text-forest/65">{asset.is_public ? t('publicPassportHint') : t('privatePassportHint')}</p>{canManage && asset.status === 'active' && !confirmArchive && <button type="button" className="mt-4 rounded-lg border border-danger/40 px-4 py-2 text-sm font-semibold text-danger" onClick={() => setConfirmArchive(true)}>{t('archiveAsset')}</button>}{canManage && confirmArchive && <div className="mt-4 rounded-xl border border-danger/25 bg-danger/5 p-4"><p className="text-sm leading-6 text-danger">{t('archiveConfirm')}</p><div className="mt-3 flex gap-2"><button type="button" disabled={busy} onClick={() => void archive()} className="rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white">{busy ? t('saving') : t('archiveAsset')}</button><button type="button" onClick={() => setConfirmArchive(false)} className={secondary}>{t('back')}</button></div></div>}</div>
           </section>
