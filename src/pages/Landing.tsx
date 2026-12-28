@@ -38,7 +38,7 @@ export function Landing() {
     { to: '/assets', key: 'myAssets' as const },
     { to: '/provider', key: 'providerCenterTitle' as const },
     { to: '/account', key: 'settings' as const },
-    ...(isAdmin ? [{ to: '/admin/providers', key: 'providerReviewNav' as const }] : []),
+    ...(isAdmin ? [{ to: '/admin/providers', key: 'providerReviewNav' as const }, { to: '/admin/billing', key: 'adminBillingNav' as const }] : []),
   ]
   const nav: [string, Key][] = [['how', 'navHow'], ['privacy', 'navSecurity'], ['pricing', 'navPricing'], ['faq', 'navFaq']]
   const sample: [keyof typeof marks, Key, Key][] = [
