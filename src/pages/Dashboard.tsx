@@ -18,7 +18,7 @@ type Asset = {
   asset_categories: { key: string; name_en: string; name_ar: string } | { key: string; name_en: string; name_ar: string }[]
 }
 
-export function Dashboard() {
+export function DashboardContent() {
   const { t, locale, date } = useI18n()
   const [assets, setAssets] = useState<Asset[]>([])
   const [loading, setLoading] = useState(true)
@@ -52,11 +52,7 @@ export function Dashboard() {
   }
 
   return (
-    <Workspace
-      title={t('dashboardTitle')}
-      subtitle={t('dashboardSubtitle')}
-      actions={<Link to="/assets/new" className={primary}>{t('addAsset')}</Link>}
-    >
+    <>
       {error && <div className="mb-5"><Notice tone="error">{t(error)}</Notice></div>}
       {loading ? (
         <div className="rounded-2xl border border-deep/10 bg-white p-8 text-center text-forest/60" role="status">{t('loading')}</div>
@@ -126,6 +122,19 @@ export function Dashboard() {
           </div>
         </div>
       )}
+    </>
+  )
+}
+
+export function Dashboard() {
+  const { t } = useI18n()
+  return (
+    <Workspace
+      title={t('dashboardTitle')}
+      subtitle={t('dashboardSubtitle')}
+      actions={<Link to="/assets/new" className={primary}>{t('addAsset')}</Link>}
+    >
+      <DashboardContent />
     </Workspace>
   )
 }
