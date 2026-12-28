@@ -55,9 +55,12 @@ revoke all on table public.subscription_plans from anon, authenticated;
 grant select on table public.subscription_plans to anon, authenticated;
 grant insert, update on table public.subscription_plans to authenticated;
 
-create policy subscription_plans_public_read
-  on public.subscription_plans for select to anon, authenticated
-  using (is_active or (auth.uid() is not null and private.is_admin()));
+create policy subscription_plans_anon_read
+  on public.subscription_plans for select to anon
+  using (is_active);
+create policy subscription_plans_authenticated_read
+  on public.subscription_plans for select to authenticated
+  using (is_active or private.is_admin());
 create policy subscription_plans_admin_insert
   on public.subscription_plans for insert to authenticated
   with check (private.is_admin());
