@@ -3,7 +3,7 @@ import { Link, usePath } from '../lib/router.tsx'
 import { Logo } from './Logo.tsx'
 import { LanguageSwitch, secondary } from './ui.tsx'
 import { useI18n } from '../i18n/index.tsx'
-import { api } from '../lib/api.ts'
+import { isPlatformAdmin } from '../lib/api.ts'
 
 const navigation = [
   { to: '/dashboard', key: 'dashboard' },
@@ -24,9 +24,7 @@ export function Workspace({ title, subtitle, children, actions }: {
 
   useEffect(() => {
     let alive = true
-    void api.session().then((session) => session ? api.rpc('is_platform_admin') : false)
-      .then((value) => { if (alive) setIsAdmin(value === true) })
-      .catch(() => { if (alive) setIsAdmin(false) })
+    void isPlatformAdmin().then((value) => { if (alive) setIsAdmin(value) })
     return () => { alive = false }
   }, [])
 
@@ -52,7 +50,7 @@ export function Workspace({ title, subtitle, children, actions }: {
       </aside>
 
       <div className="min-w-0 flex-1 pb-24 md:pb-8">
-        <header className="sticky top-0 z-20 border-b border-deep/10 bg-cream/95 backdrop-blur print:hidden">
+        <header className="sticky top-0 z-20 border-b border-deep/10 bg-cream/95 print:hidden">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
             <Link to="/" className="shrink-0 md:invisible"><Logo /></Link>
             <div className="ms-auto"><LanguageSwitch /></div>
@@ -75,7 +73,7 @@ export function Workspace({ title, subtitle, children, actions }: {
         </footer>
       </div>
 
-      <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? "grid-cols-5" : "grid-cols-4"} gap-1 border-t border-deep/15 bg-white/95 p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden print:hidden`}>
+      <nav aria-label={t('workspaceNavigation')} className={`fixed inset-x-0 bottom-0 z-30 grid ${isAdmin ? "grid-cols-5" : "grid-cols-4"} gap-1 border-t border-deep/15 bg-white p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] md:hidden print:hidden`}>
         {links.map(({ to, key }) => navLink(to, key))}
       </nav>
     </div>
